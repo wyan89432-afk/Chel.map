@@ -57,3 +57,14 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
 .no-transition, .combined-empty { color: #666b72; }
 .combined-empty { padding: 34px 14px !important; text-align: center; }
 @media (max-width: 520px) { .combined-table { min-width: 680px; } .combined-table th, .combined-table td { padding-left: 9px; padding-right: 9px; } .transition-cell { gap: 9px; } }
+
+.combined-cycle-card { border-color: rgba(255,255,255,.16); }
+.combined-cycle-wrap { overflow-x: auto; }
+.combined-cycle-canvas { position: relative; min-width: 0; background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px); background-size: 100% 48px; }
+.combined-rows-layer { position: relative; }
+.combined-cycle-row { display: flex; align-items: center; border-bottom: 1px solid rgba(39,42,48,.48); }
+.combined-axis-cells { flex: 1; display: grid; grid-template-columns: repeat(10, 1fr); align-items: center; }
+.plain-digit { display: flex; justify-content: center; align-items: center; gap: 3px; height: 48px; color: #555a62; font: 13px 'IBM Plex Mono', monospace; }
+.plain-digit b { position: relative; z-index: 2; font-weight: 600; }
+.combined-connector-layer { position: absolute; top: 0; left: 62px; width: calc(100% - 62px); height: 100%; pointer-events: none; overflow: visible; }
+@media (max-width: 520px) { .combined-cycle-canvas { background-size: 100% 40px; } .combined-cycle-row { height: 40px !important; } .plain-digit { height: 40px; font-size: 11px; } .combined-connector-layer { left: 30px; width: calc(100% - 30px); } }
