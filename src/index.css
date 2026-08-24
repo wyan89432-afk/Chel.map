@@ -39,3 +39,21 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
 @media (max-width: 520px) { .visualizer-stage { padding-left: 10px; padding-right: 10px; } .plot-card { width: 100%; } .plot-topline, .plot-footer { padding-left: 8px; padding-right: 8px; font-size: 7px; letter-spacing: .04em; } .axis-row { height: 34px; font-size: 10px; } .row-index { flex-basis: 30px; padding-left: 7px; font-size: 8px; } .digit-cell { height: 40px; } .digit-glyph { width: 22px; height: 22px; font-size: 11px; border-width: 1.5px; } .connector-layer { left: 30px; width: calc(100% - 30px); } .plot-canvas { background-size: 100% 40px; } .table-stack { gap: 18px; } .plot-footer { gap: 6px; flex-wrap: wrap; } .plot-footer span { white-space: nowrap; } }
 
 @media (prefers-reduced-motion: no-preference) { .plot-card { animation: plot-in .4s var(--ease-out) both; } @keyframes plot-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } } }
+
+.combined-table-card { border-color: rgba(255,255,255,.16); }
+.combined-table-wrap { overflow-x: auto; }
+.combined-table { width: 100%; min-width: 720px; border-collapse: collapse; color: #c9c9c4; font: 11px 'IBM Plex Mono', monospace; }
+.combined-table th { padding: 13px 14px; color: #737880; background: #101216; border-bottom: 1px solid #292d33; text-align: left; font-size: 9px; font-weight: 500; letter-spacing: .08em; white-space: nowrap; }
+.combined-table td { padding: 10px 14px; border-bottom: 1px solid rgba(39,42,48,.7); white-space: nowrap; }
+.combined-table tbody tr:hover { background: rgba(255,255,255,.025); }
+.combined-table td:first-child { color: #62676e; }
+.combined-value { color: #efede5; font-weight: 600; letter-spacing: .08em; }
+.combined-digit { display: inline-grid; place-items: center; width: 25px; height: 25px; border: 1px solid currentColor; border-radius: 50%; font-size: 12px; }
+.combined-digit.is-amber { color: var(--channel-amber); background: rgba(248,201,78,.08); }
+.combined-digit.is-mint { color: var(--channel-mint); background: rgba(120,238,139,.08); }
+.combined-digit.is-red { color: var(--signal-red); background: rgba(255,59,47,.08); }
+.transition-cell { display: flex; gap: 13px; align-items: center; }
+.transition { font-size: 10px; }
+.no-transition, .combined-empty { color: #666b72; }
+.combined-empty { padding: 34px 14px !important; text-align: center; }
+@media (max-width: 520px) { .combined-table { min-width: 680px; } .combined-table th, .combined-table td { padding-left: 9px; padding-right: 9px; } .transition-cell { gap: 9px; } }

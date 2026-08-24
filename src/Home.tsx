@@ -92,6 +92,37 @@ function ConnectorLayer({ rows, digitIndex, markerId, color }: { rows: ParsedRow
   );
 }
 
+function CombinedTransitionTable({ rows }: { rows: ParsedRow[] }) {
+  return (
+    <div className="plot-card combined-table-card">
+      <div className="plot-topline"><span>COMBINED TRANSITION TABLE</span><span className="axis-label">H → H · T → T · U → U</span><span>ALL CHANNELS</span></div>
+      <div className="combined-table-wrap">
+        <table className="combined-table">
+          <thead><tr><th>#</th><th>VALUE</th><th>HUNDREDS</th><th>TENS</th><th>UNITS</th><th>TRANSITIONS TO NEXT ROW</th></tr></thead>
+          <tbody>
+            {rows.length > 0 ? rows.map((row, index) => {
+              const next = rows[index + 1];
+              return (
+                <tr key={`combined-${row.value}-${index}`}>
+                  <td>{String(index + 1).padStart(2, "0")}</td>
+                  <td className="combined-value">{row.value}</td>
+                  <td><span className="combined-digit is-amber">{row.digits[0]}</span></td>
+                  <td><span className="combined-digit is-mint">{row.digits[1]}</span></td>
+                  <td><span className="combined-digit is-red">{row.digits[2]}</span></td>
+                  <td className="transition-cell">
+                    {next ? <><span className="transition amber-text">{row.digits[0]} → {next.digits[0]}</span><span className="transition green-text">{row.digits[1]} → {next.digits[1]}</span><span className="transition red-text">{row.digits[2]} → {next.digits[2]}</span></> : <span className="no-transition">—</span>}
+                  </td>
+                </tr>
+              );
+            }) : <tr><td colSpan={6} className="combined-empty">Paste a sequence to show all three digit transitions in one table.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+      <div className="plot-footer"><span>Rows: <strong>{rows.length}</strong></span><span>Transitions: <strong>{rows.length > 1 ? `${rows.length - 1} per channel` : "—"}</strong></span><span><strong className="amber-text">H</strong> <strong className="green-text">T</strong> <strong className="red-text">U</strong></span></div>
+    </div>
+  );
+}
+
 export default function Home() {
   const [input, setInput] = useState("");
   const [hasRendered, setHasRendered] = useState(true);
@@ -180,6 +211,7 @@ export default function Home() {
             <div className="plot-footer"><span>Rows: <strong>{visibleRows.length}</strong></span><span>Ten path: <strong className="green-text">{visibleRows.length > 1 ? `${visibleRows.length - 1} connections` : "—"}</strong></span><span>Channel: <strong className="green-text">TENS / GREEN</strong></span></div>
           </div>
         </div>
+        <CombinedTransitionTable rows={visibleRows} />
         <footer className="page-footer"><span>Built for pattern reading</span><span>Graphite field · Signal channels · v1.0</span></footer>
       </section>
     </main>
