@@ -82,12 +82,7 @@ function ConnectorLayer({ rows, digitIndex, markerId, color }: { rows: ParsedRow
   if (rows.length < 2) return null;
   return (
     <svg className="connector-layer" viewBox={`0 0 1000 ${rows.length * ROW_HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <marker id={markerId} markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto" markerUnits="strokeWidth">
-          <path d="M0,0 L7,3.5 L0,7 z" fill={color} />
-        </marker>
-      </defs>
-      <polyline points={points} fill="none" stroke={color} strokeWidth="2.6" vectorEffect="non-scaling-stroke" markerMid={`url(#${markerId})`} markerEnd={`url(#${markerId})`} />
+      <polyline points={points} fill="none" stroke={color} strokeWidth="2.6" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }
