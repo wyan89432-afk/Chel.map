@@ -201,3 +201,22 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
 @media (max-width: 520px) {
   .color-cycle-ring { width: 34px; height: 34px; }
 }
+
+
+/* Opaque, explicit gap palette: prevent inherited brown/background styles. */
+.color-cycle-cell.has-gap-fill {
+  opacity: 1 !important;
+  background-image: none;
+  background-color: transparent;
+  background-blend-mode: normal !important;
+  filter: none !important;
+  isolation: isolate;
+}
+.color-cycle-cell.has-gap-fill.gap-yellow { background-color: #ffff00 !important; }
+.color-cycle-cell.has-gap-fill.gap-green { background-color: #00ff00 !important; }
+.color-cycle-cell.has-gap-fill.gap-red { background-color: #ff0000 !important; }
+.color-cycle-cell.has-gap-fill.gap-blue { background-color: #0080ff !important; }
+.color-cycle-cell.has-gap-fill.gap-pink { background-color: #ff00ff !important; }
+.color-cycle-cell.has-gap-fill.gap-purple { background-color: #8a2be2 !important; }
+.color-cycle-cell.has-gap-fill.gap-brown { background-color: #a0522d !important; }
+.color-cycle-cell.has-gap-fill.gap-cyan { background-color: #2ee7ef !important; }
