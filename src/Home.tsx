@@ -103,74 +103,89 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
 
   return (
     <div className="plot-card color-cycle-card">
-      <div className="plot-topline"><span>0 TO 0 COLOR CYCLE</span><span className="axis-label">START 0 → 1 → ... → 9 → END 0</span><span>11 HORIZONTAL POSITIONS</span></div>
+      <div className="plot-topline">
+        <span>0 TO 0 COLOR CYCLE</span>
+        <span className="axis-label">START 0 → 1 → ... → 9 → END 0</span>
+        <span>11 POSITIONS PER ROW</span>
+      </div>
+
       <div className="color-cycle-scroll">
         <div className="color-cycle-grid">
-          <div className="color-cycle-head">
-            <div className="color-cycle-row-label">ROW / INPUT</div>
-            {cycle.map((digit, cycleIndex) => (
-              <div className="color-cycle-column-head" key={"cycle-head-" + cycleIndex}>
-                <strong>{digit}</strong>
-                <small>{cycleIndex === 0 ? "START 0" : cycleIndex === 10 ? "END 0" : "CYCLE"}</small>
-              </div>
-            ))}
-          </div>
-
           {rows.length > 0 ? rows.map((row, rowIndex) => (
             <div className="color-cycle-row" key={"color-cycle-row-" + rowIndex}>
               <div className="color-cycle-row-label">
-                <strong>{String(rowIndex + 1).padStart(2, "0")}</strong>
+                <strong>ROW {String(rowIndex + 1).padStart(2, "0")}</strong>
                 <small>{row.value}</small>
               </div>
+
               {cycle.map((digit, cycleIndex) => {
                 const channels = row.digits.flatMap((value, position) =>
                   value === digit ? [positionColors[position]] : []
                 );
                 const gapColors = gapMarksByRow[rowIndex].get(digit) ?? [];
-                let background = "transparent";
-
-                if (channels.length === 1) {
-                  background = channels[0];
-                } else if (channels.length === 2) {
-                  background = "linear-gradient(135deg, " + channels[0] + " 0 50%, " + channels[1] + " 50% 100%)";
-                } else if (channels.length > 2) {
-                  const stops = channels.map((color, index) =>
-                    color + " " + (index * 100 / channels.length) + "% " + ((index + 1) * 100 / channels.length) + "%"
-                  );
-                  background = "conic-gradient(" + stops.join(", ") + ")";
-                } else if (gapColors.length > 0) {
-                  background = gapColors[0];
-                }
-
                 const isGapFill = channels.length === 0 && gapColors.length > 0;
+
                 return (
                   <div
                     key={"color-cycle-cell-" + rowIndex + "-" + cycleIndex}
                     className={"color-cycle-cell" + (channels.length ? " has-cycle-color" : "") + (isGapFill ? " has-gap-fill" : "")}
-                    style={{ background, color: "#101216" }}
-                    title={channels.length ? "Position cycle color" : isGapFill ? "Full gap color" : "No color"}
+                    style={isGapFill ? { backgroundColor: gapColors[0] } : undefined}
+                    title={channels.length
+                      ? "Cycle position: " + channels.length + " color ring(s)"
+                      : isGapFill
+                        ? "Full gap color"
+                        : cycleIndex === 0
+                          ? "Start 0"
+                          : cycleIndex === 10
+                            ? "End 0"
+                            : "Cycle digit"}
                   >
-                    {channels.length > 0 ? digit : null}
+                    {isGapFill ? null : (
+                      <span className="color-cycle-digit-wrap">
+                        {channels.length > 0 && (
+                          <span className="color-cycle-rings" aria-hidden="true">
+                            {channels.map((color, ringIndex) => {
+                              const ringSize = 40 + ringIndex * 12;
+                              return (
+                                <i
+                                  key={"ring-" + ringIndex}
+                                  style={{
+                                    borderColor: color,
+                                    width: ringSize + "px",
+                                    height: ringSize + "px",
+                                  }}
+                                />
+                              );
+                            })}
+                          </span>
+                        )}
+                        <span className="color-cycle-digit">{digit}</span>
+                      </span>
+                    )}
                   </div>
                 );
               })}
             </div>
           )) : (
             <div className="color-cycle-empty">
-              Paste three-digit rows to show one horizontal 0-to-0 cycle per input row.
+              Paste three-digit rows to show one complete 0-to-0 cycle on every row.
             </div>
           )}
         </div>
       </div>
-      <div className="color-map-legend">
+
+      <div className="color-cycle-legend">
         <span><i style={{background:"#f8c94e"}}/>H Yellow</span>
         <span><i style={{background:"#78ee8b"}}/>T Green</span>
         <span><i style={{background:"#ff3b2f"}}/>U Red</span>
-        {GAP_RULES.map((rule) => <span key={rule.gap}><i style={{background:rule.color}}/>Gap {rule.gap} · {rule.name}</span>)}
+        {GAP_RULES.map((rule) => (
+          <span key={rule.gap}><i style={{background:rule.color}}/>Gap {rule.gap} · {rule.name}</span>
+        ))}
       </div>
+
       <div className="plot-footer">
         <span>Rows: <strong>{rows.length}</strong></span>
-        <span>Cycle positions: <strong>11</strong></span>
+        <span>Cycle positions per row: <strong>11</strong></span>
         <span>Gap fill condition: <strong>H = U</strong></span>
       </div>
     </div>
