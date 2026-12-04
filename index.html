@@ -6,6 +6,15 @@
     <meta name="theme-color" content="#0a0b0d" />
     <meta name="description" content="Trace unit-digit cycles across pasted three-digit sequences." />
     <title>Cycle / 03 — Unit Digit Visualizer</title>
+    <script>
+      (() => {
+        const url = new URL(window.location.href);
+        if (!url.searchParams.has("v")) {
+          url.searchParams.set("v", String(Date.now()));
+          window.location.replace(url.toString());
+        }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>
