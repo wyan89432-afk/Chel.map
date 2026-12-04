@@ -52,23 +52,29 @@ const GAP_RULES = [
 
 function getGapMarks(digits: number[]) {
   const marks = new Map<number, string[]>();
+  const cyclePositions = (digit: number) => digit === 0 ? [0, 10] : [digit];
   for (let a = 0; a < digits.length; a++) {
     for (let b = a + 1; b < digits.length; b++) {
       const pair = [digits[a], digits[b]].sort((x, y) => x - y).join("");
-      const rule = GAP_RULES.find((item) => item.pairs.includes(pair));
-      if (!rule) continue;
-      const path = rule.gap === 8 && pair === "09"
-        ? [1,2,3,4,5,6,7,8]
-        : rule.gap === 8 && pair === "01"
-          ? [2,3,4,5,6,7,8,9]
-          : pair === "08"
-            ? [9]
-            : pair === "02" ? [1]
-              : Array.from({ length: rule.gap }, (_, i) => (Math.min(digits[a], digits[b]) + i + 1) % 10);
-      path.forEach((digit) => {
-        const colors = marks.get(digit) ?? [];
-        if (!colors.includes(rule.color)) marks.set(digit, [...colors, rule.color]);
-      });
+      for (const startPosition of cyclePositions(digits[a])) {
+        for (const endPosition of cyclePositions(digits[b])) {
+          if (startPosition === endPosition) continue;
+          const low = Math.min(startPosition, endPosition);
+          const high = Math.max(startPosition, endPosition);
+          const gap = high - low - 1;
+          const rule = GAP_RULES.find((item) =>
+            item.gap === gap && item.pairs.some((candidate) =>
+              candidate.split("").sort().join("") === pair
+            )
+          );
+          if (!rule) continue;
+          for (let position = low + 1; position < high; position++) {
+            const digit = position === 10 ? 0 : position;
+            const colors = marks.get(digit) ?? [];
+            if (!colors.includes(rule.color)) marks.set(digit, [...colors, rule.color]);
+          }
+        }
+      }
     }
   }
   return marks;
