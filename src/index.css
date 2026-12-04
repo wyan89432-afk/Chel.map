@@ -152,62 +152,40 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
 }
 
 
-/* High-contrast cycle markers: show channel colors as rings, not filled discs. */
-.color-cycle-marker {
-  -webkit-mask: radial-gradient(circle, transparent 54%, #000 58%);
-  mask: radial-gradient(circle, transparent 54%, #000 58%);
-  filter: brightness(1.65) saturate(1.2);
-  box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 0 12px currentColor;
+/* Unified high-visibility channel and cycle styling. */
+:root {
+  --channel-amber: #ffff00;
+  --channel-mint: #00ff00;
+  --signal-red: #ff2020;
 }
-.color-cycle-digit {
-  color: #f2f0e9;
-  text-shadow: 0 1px 2px #000, 0 0 3px #000;
+.amber-text, .digit-glyph.is-amber {
+  color: #ffff00 !important;
+  text-shadow: 0 0 5px #ffff00, 0 0 12px rgba(255,255,0,.9) !important;
 }
-.color-cycle-cell.has-gap-fill {
-  filter: brightness(1.65) saturate(1.15);
+.green-text, .digit-glyph.is-mint {
+  color: #00ff00 !important;
+  text-shadow: 0 0 5px #00ff00, 0 0 12px rgba(0,255,0,.9) !important;
 }
-
-
-/* Reliable ring rendering on mobile Chromium: cut out the marker center. */
-.color-cycle-marker {
-  -webkit-mask: none !important;
-  mask: none !important;
-  filter: none !important;
-  box-shadow: none !important;
+.red-text, .digit-glyph.is-red {
+  color: #ff2020 !important;
+  text-shadow: 0 0 5px #ff2020, 0 0 12px rgba(255,32,32,.9) !important;
 }
-.color-cycle-marker::after {
-  content: "";
-  position: absolute;
-  inset: 7px;
-  border-radius: 50%;
-  background: #0e1013;
-  box-shadow: 0 0 0 1px rgba(255,255,255,.08);
-}
-.color-cycle-cell.has-gap-fill {
-  opacity: 1 !important;
-  filter: none !important;
-}
-
-
-/* Final, high-contrast cycle palette and SVG channel rings. */
 .color-cycle-ring {
   position: absolute;
-  inset: 50% auto auto 50%;
-  width: 38px;
-  height: 38px;
+  left: 50%;
+  top: 50%;
+  width: 40px;
+  height: 40px;
   overflow: visible;
   transform: translate(-50%, -50%);
   z-index: 2;
-  filter: drop-shadow(0 0 3px rgba(255,255,255,.28));
-}
-.color-cycle-marker,
-.color-cycle-marker::after {
-  display: none !important;
 }
 .color-cycle-digit {
+  position: relative;
+  z-index: 3;
   color: #ffffff !important;
-  text-shadow: 0 1px 3px #000, 0 0 5px #000 !important;
   font-weight: 700;
+  text-shadow: 0 1px 3px #000, 0 0 5px #000 !important;
 }
 .color-cycle-cell.has-gap-fill {
   opacity: 1 !important;
@@ -215,25 +193,11 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
   background-blend-mode: normal;
 }
 .color-cycle-legend i {
-  box-shadow: 0 0 7px currentColor;
+  box-shadow: 0 0 9px currentColor, 0 0 15px currentColor;
 }
-.hundreds-table-card .digit-glyph.is-amber,
-.hundreds-table-card .amber-text {
-  color: #ffff00 !important;
-  text-shadow: 0 0 10px rgba(255,255,0,.95), 0 0 18px rgba(255,255,0,.5) !important;
-}
-.digit-glyph.is-amber {
-  color: #ffff00 !important;
-  text-shadow: 0 0 10px rgba(255,255,0,.95), 0 0 18px rgba(255,255,0,.5) !important;
-}
-.digit-glyph.is-mint {
-  color: #00ff00 !important;
-  text-shadow: 0 0 10px rgba(0,255,0,.95), 0 0 18px rgba(0,255,0,.5) !important;
-}
-.digit-glyph.is-red {
-  color: #ff3030 !important;
-  text-shadow: 0 0 10px rgba(255,48,48,.95), 0 0 18px rgba(255,48,48,.5) !important;
-}
+.legend-dot.channel-amber { background: #ffff00; box-shadow: 0 0 8px #ffff00; }
+.legend-dot.channel-mint { background: #00ff00; box-shadow: 0 0 8px #00ff00; }
+.legend-dot.channel-red { background: #ff2020; box-shadow: 0 0 8px #ff2020; }
 @media (max-width: 520px) {
-  .color-cycle-ring { width: 32px; height: 32px; }
+  .color-cycle-ring { width: 34px; height: 34px; }
 }
