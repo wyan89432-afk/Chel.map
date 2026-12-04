@@ -116,8 +116,8 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
                 return (
                   <div
                     key={"color-cycle-cell-" + rowIndex + "-" + cycleIndex}
-                    className={"color-cycle-cell" + (channels.length ? " has-cycle-color" : "") + (isGapFill ? " has-gap-fill" : "")}
-                    style={isGapFill ? { background: gapColors.length === 1 ? gapColors[0] : `conic-gradient(${gapColors.map((color, index) => { const start = (index / gapColors.length) * 100; const end = ((index + 1) / gapColors.length) * 100; return `${color} ${start}% ${end}%`; }).join(", ")})` } : undefined}
+                    className={"color-cycle-cell" + (channels.length ? " has-cycle-color" : "") + (isGapFill ? " has-gap-fill " + gapColors.map((color) => ({ "#ffff00": "gap-yellow", "#00ff00": "gap-green", "#ff0000": "gap-red", "#0080ff": "gap-blue", "#ff00ff": "gap-pink", "#8a2be2": "gap-purple", "#a0522d": "gap-brown", "#2ee7ef": "gap-cyan" }[color] ?? "").trim()).filter(Boolean).join(" ") : "")}
+                    style={isGapFill && gapColors.length > 1 ? { backgroundImage: `conic-gradient(${gapColors.map((color, index) => { const start = (index / gapColors.length) * 100; const end = ((index + 1) / gapColors.length) * 100; return `${color} ${start}% ${end}%`; }).join(", ")})` } : undefined}
                     title={channels.length
                       ? "Cycle position: " + channels.length + " color ring(s)"
                       : isGapFill
