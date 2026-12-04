@@ -150,3 +150,19 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
   .color-cycle-cell { min-height: 48px; font-size: 14px; }
   .color-cycle-marker { width: 29px; height: 29px; }
 }
+
+
+/* High-contrast cycle markers: show channel colors as rings, not filled discs. */
+.color-cycle-marker {
+  -webkit-mask: radial-gradient(circle, transparent 54%, #000 58%);
+  mask: radial-gradient(circle, transparent 54%, #000 58%);
+  filter: brightness(1.65) saturate(1.2);
+  box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 0 12px currentColor;
+}
+.color-cycle-digit {
+  color: #f2f0e9;
+  text-shadow: 0 1px 2px #000, 0 0 3px #000;
+}
+.color-cycle-cell.has-gap-fill {
+  filter: brightness(1.65) saturate(1.15);
+}
