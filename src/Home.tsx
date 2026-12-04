@@ -131,19 +131,23 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
                     {isGapFill ? null : (
                       <span className="color-cycle-digit-wrap">
                         {channels.length > 0 && (
-                          <span
-                            className="color-cycle-marker"
-                            aria-hidden="true"
-                            style={{
-                              background: channels.length === 1
-                                ? channels[0]
-                                : `conic-gradient(${channels.map((color, index) => {
-                                    const start = (index / channels.length) * 100;
-                                    const end = ((index + 1) / channels.length) * 100;
-                                    return `${color} ${start}% ${end}%`;
-                                  }).join(", ")})`,
-                            }}
-                          />
+                          <svg className="color-cycle-ring" viewBox="0 0 40 40" aria-hidden="true">
+                            {channels.map((color, index) => (
+                              <circle
+                                key={color + "-" + index}
+                                cx="20"
+                                cy="20"
+                                r="15"
+                                fill="none"
+                                stroke={color}
+                                strokeWidth="5"
+                                strokeLinecap="butt"
+                                strokeDasharray={`${(2 * Math.PI * 15) / channels.length} ${2 * Math.PI * 15}`}
+                                strokeDashoffset={-index * ((2 * Math.PI * 15) / channels.length)}
+                                transform="rotate(-90 20 20)"
+                              />
+                            ))}
+                          </svg>
                         )}
                         <span className="color-cycle-digit">{digit}</span>
                       </span>
