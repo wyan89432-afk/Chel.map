@@ -40,82 +40,142 @@ const CHANNELS = [
 
 type ParsedRow = { value: string; digits: number[] };
 const GAP_RULES = [
-  { gap: 1, color: "#f8c94e", name: "Yellow", pairs: ["02","13","24","35","46","57","68","79","80"] },
-  { gap: 2, color: "#78ee8b", name: "Green", pairs: ["03","14","25","36","47","58","69","70"] },
-  { gap: 3, color: "#ff3b2f", name: "Red", pairs: ["04","15","26","37","48","60"] },
-  { gap: 4, color: "#3987ff", name: "Blue", pairs: ["05","16","27","38","49","50"] },
-  { gap: 5, color: "#ff69c8", name: "Pink", pairs: ["06","17","28","39","40"] },
-  { gap: 6, color: "#8155d9", name: "Royal Purple", pairs: ["07","18","29","30"] },
-  { gap: 7, color: "#9a623b", name: "Brown", pairs: ["08","19","20"] },
-  { gap: 8, color: "#2ee7ef", name: "Cyan", pairs: ["09","10"] },
+  { gap: 1, color: "#f8c94e", name: "Yellow", pairs: ["02","13","24","35","46","57","68","79"] },
+  { gap: 2, color: "#78ee8b", name: "Green", pairs: ["03","14","25","36","47","58","69"] },
+  { gap: 3, color: "#ff3b2f", name: "Red", pairs: ["04","15","26","37","48"] },
+  { gap: 4, color: "#3987ff", name: "Blue", pairs: ["05","16","27","38","49"] },
+  { gap: 5, color: "#ff69c8", name: "Pink", pairs: ["06","17","28","39"] },
+  { gap: 6, color: "#8155d9", name: "Royal Purple", pairs: ["07","18","29"] },
+  { gap: 7, color: "#9a623b", name: "Brown", pairs: ["08","19"] },
+  { gap: 8, color: "#2ee7ef", name: "Cyan / Turquoise", pairs: ["09"] },
+] as const;
+
+/*
+ * End-zero pairs are intentionally separate from start-zero pairs.
+ * The same pair 05 has two meanings:
+ *   Gap 3: 5 -> END 0, fill 6,7,8,9 in red.
+ *   Gap 4: START 0 -> 5, fill 1,2,3,4 in blue.
+ * Other end-zero paths follow the user's explicit gap table.
+ */
+const END_ZERO_GAP_RULES = [
+  { gap: 1, pair: "08", color: "#f8c94e", name: "Yellow", digits: [9] },
+  { gap: 2, pair: "07", color: "#78ee8b", name: "Green", digits: [8,9] },
+  { gap: 3, pair: "05", color: "#ff3b2f", name: "Red", digits: [6,7,8,9] },
+  { gap: 5, pair: "04", color: "#ff69c8", name: "Pink", digits: [5,6,7,8,9] },
+  { gap: 6, pair: "03", color: "#8155d9", name: "Royal Purple", digits: [4,5,6,7,8,9] },
+  { gap: 7, pair: "02", color: "#9a623b", name: "Brown", digits: [3,4,5,6,7,8,9] },
+  { gap: 8, pair: "01", color: "#2ee7ef", name: "Cyan / Turquoise", digits: [2,3,4,5,6,7,8,9] },
 ] as const;
 
 function getGapMarks(digits: number[]) {
   const marks = new Map<number, string[]>();
-  const cyclePositions = (digit: number) => digit === 0 ? [0, 10] : [digit];
-  for (let a = 0; a < digits.length; a++) {
-    for (let b = a + 1; b < digits.length; b++) {
-      const pair = [digits[a], digits[b]].sort((x, y) => x - y).join("");
-      for (const startPosition of cyclePositions(digits[a])) {
-        for (const endPosition of cyclePositions(digits[b])) {
-          if (startPosition === endPosition) continue;
-          const low = Math.min(startPosition, endPosition);
-          const high = Math.max(startPosition, endPosition);
-          const gap = high - low - 1;
-          const rule = GAP_RULES.find((item) =>
-            item.gap === gap && item.pairs.some((candidate) =>
-              candidate.split("").sort().join("") === pair
-            )
-          );
-          if (!rule) continue;
-          for (let position = low + 1; position < high; position++) {
-            const digit = position === 10 ? 0 : position;
-            const colors = marks.get(digit) ?? [];
-            if (!colors.includes(rule.color)) marks.set(digit, [...colors, rule.color]);
-          }
-        }
-      }
-    }
+
+  // Full gap fills are allowed only when Hundreds and Units are the same.
+  if (digits.length !== 3 || digits[0] !== digits[2]) return marks;
+
+  const pair = [digits[0], digits[1]].sort((a, b) => a - b).join("");
+  const add = (digit: number, color: string) => {
+    const colors = marks.get(digit) ?? [];
+    if (!colors.includes(color)) marks.set(digit, [...colors, color]);
+  };
+
+  // Ordinary pairs, including START 0 pairs, fill only their intermediate digits.
+  for (const rule of GAP_RULES) {
+    if (!rule.pairs.includes(pair)) continue;
+    const low = Math.min(digits[0], digits[1]);
+    const high = Math.max(digits[0], digits[1]);
+    for (let digit = low + 1; digit < high; digit++) add(digit, rule.color);
   }
+
+  // END 0 pairs use their own explicitly defined path through the cycle.
+  for (const rule of END_ZERO_GAP_RULES) {
+    if (rule.pair !== pair) continue;
+    for (const digit of rule.digits) add(digit, rule.color);
+  }
+
   return marks;
 }
 
-function ColorMapTable({ rows }: { rows: ParsedRow[] }) {
+function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
   const cycle = [0,1,2,3,4,5,6,7,8,9,0];
+  const positionColors = ["#f8c94e", "#78ee8b", "#ff3b2f"];
+  const gapMarksByRow = rows.map((row) => getGapMarks(row.digits));
+
   return (
-    <div className="plot-card color-map-card">
-      <div className="plot-topline"><span>COLOR MAP</span><span className="axis-label">11 ROW CYCLE · 0 → 9 → 0</span><span>POSITION + GAP COLORS</span></div>
-      <div className="color-map-scroll">
-        <div className="color-map-grid" style={{ minWidth: Math.max(650, rows.length * 92 + 58) }}>
-          <div className="color-map-head"><div className="color-map-row-label">CYCLE</div>{rows.map((row, index) => <div className="color-map-column-head" key={`cm-head-${index}`}><strong>{row.value}</strong><small>ROW {index + 1}</small></div>)}</div>
-          {cycle.map((digit, cycleIndex) => (
-            <div className="color-map-row" key={`cycle-${cycleIndex}`}>
-              <div className="color-map-row-label">{digit}{cycleIndex === 10 ? <small>END 0</small> : cycleIndex === 0 ? <small>START 0</small> : null}</div>
-              {rows.map((row, rowIndex) => {
-                const channels = row.digits.flatMap((value, position) => value === digit ? [position === 0 ? "#f8c94e" : position === 1 ? "#78ee8b" : "#ff3b2f"] : []);
-                const gapColors = getGapMarks(row.digits).get(digit) ?? [];
-                const background = channels.length ? channels.length > 1
-                  ? `linear-gradient(135deg, ${channels[0]} 0 50%, ${channels[1]} 50% 100%)`
-                  : channels[0]
-                  : gapColors.length ? gapColors.length > 1
-                    ? `linear-gradient(135deg, ${gapColors.join(",")})`
-                    : gapColors[0]
-                    : "transparent";
-                return <div key={`cm-${rowIndex}-${cycleIndex}`} className={`color-map-cell ${channels.length ? "has-position" : ""} ${gapColors.length ? "has-gap" : ""}`} style={{ background, color: channels.length || gapColors.length ? "#101216" : "#777d85" }} title={channels.length ? `Position color: ${channels.join(" + ")}` : gapColors.length ? `Gap color: ${gapColors.join(", ")}` : "No color"}>{digit}</div>;
+    <div className="plot-card color-cycle-card">
+      <div className="plot-topline"><span>0 TO 0 COLOR CYCLE</span><span className="axis-label">START 0 → 1 → ... → 9 → END 0</span><span>11 HORIZONTAL POSITIONS</span></div>
+      <div className="color-cycle-scroll">
+        <div className="color-cycle-grid">
+          <div className="color-cycle-head">
+            <div className="color-cycle-row-label">ROW / INPUT</div>
+            {cycle.map((digit, cycleIndex) => (
+              <div className="color-cycle-column-head" key={"cycle-head-" + cycleIndex}>
+                <strong>{digit}</strong>
+                <small>{cycleIndex === 0 ? "START 0" : cycleIndex === 10 ? "END 0" : "CYCLE"}</small>
+              </div>
+            ))}
+          </div>
+
+          {rows.length > 0 ? rows.map((row, rowIndex) => (
+            <div className="color-cycle-row" key={"color-cycle-row-" + rowIndex}>
+              <div className="color-cycle-row-label">
+                <strong>{String(rowIndex + 1).padStart(2, "0")}</strong>
+                <small>{row.value}</small>
+              </div>
+              {cycle.map((digit, cycleIndex) => {
+                const channels = row.digits.flatMap((value, position) =>
+                  value === digit ? [positionColors[position]] : []
+                );
+                const gapColors = gapMarksByRow[rowIndex].get(digit) ?? [];
+                let background = "transparent";
+
+                if (channels.length === 1) {
+                  background = channels[0];
+                } else if (channels.length === 2) {
+                  background = "linear-gradient(135deg, " + channels[0] + " 0 50%, " + channels[1] + " 50% 100%)";
+                } else if (channels.length > 2) {
+                  const stops = channels.map((color, index) =>
+                    color + " " + (index * 100 / channels.length) + "% " + ((index + 1) * 100 / channels.length) + "%"
+                  );
+                  background = "conic-gradient(" + stops.join(", ") + ")";
+                } else if (gapColors.length > 0) {
+                  background = gapColors[0];
+                }
+
+                const isGapFill = channels.length === 0 && gapColors.length > 0;
+                return (
+                  <div
+                    key={"color-cycle-cell-" + rowIndex + "-" + cycleIndex}
+                    className={"color-cycle-cell" + (channels.length ? " has-cycle-color" : "") + (isGapFill ? " has-gap-fill" : "")}
+                    style={{ background, color: "#101216" }}
+                    title={channels.length ? "Position cycle color" : isGapFill ? "Full gap color" : "No color"}
+                  >
+                    {channels.length > 0 ? digit : null}
+                  </div>
+                );
               })}
             </div>
-          ))}
+          )) : (
+            <div className="color-cycle-empty">
+              Paste three-digit rows to show one horizontal 0-to-0 cycle per input row.
+            </div>
+          )}
         </div>
       </div>
       <div className="color-map-legend">
-        <span><i style={{background:"#f8c94e"}}/>H Yellow</span><span><i style={{background:"#78ee8b"}}/>T Green</span><span><i style={{background:"#ff3b2f"}}/>U Red</span>
+        <span><i style={{background:"#f8c94e"}}/>H Yellow</span>
+        <span><i style={{background:"#78ee8b"}}/>T Green</span>
+        <span><i style={{background:"#ff3b2f"}}/>U Red</span>
         {GAP_RULES.map((rule) => <span key={rule.gap}><i style={{background:rule.color}}/>Gap {rule.gap} · {rule.name}</span>)}
       </div>
-      <div className="plot-footer"><span>Rows: <strong>{rows.length}</strong></span><span>Cycle positions: <strong>11</strong></span><span>Repeated zero: <strong>Start / End</strong></span></div>
+      <div className="plot-footer">
+        <span>Rows: <strong>{rows.length}</strong></span>
+        <span>Cycle positions: <strong>11</strong></span>
+        <span>Gap fill condition: <strong>H = U</strong></span>
+      </div>
     </div>
   );
 }
-
 
 function parseRows(value: string) {
   const tokens = value.trim() ? value.trim().split(/\s+/) : [];
@@ -279,7 +339,7 @@ export default function Home() {
           </div>
         </div>
         <CombinedCycleTable rows={visibleRows} />
-        <ColorMapTable rows={visibleRows} />
+        <ColorCycleTable rows={visibleRows} />
         <footer className="page-footer"><span>Built for pattern reading</span><span>Graphite field · Signal channels · v1.0</span></footer>
       </section>
     </main>
