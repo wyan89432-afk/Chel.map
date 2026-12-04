@@ -145,6 +145,7 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
                                 strokeDasharray={`${(2 * Math.PI * 15) / channels.length} ${2 * Math.PI * 15}`}
                                 strokeDashoffset={-index * ((2 * Math.PI * 15) / channels.length)}
                                 transform="rotate(-90 20 20)"
+                                style={{ filter: `drop-shadow(0 0 4px ${color}) drop-shadow(0 0 7px ${color})` }}
                               />
                             ))}
                           </svg>
