@@ -9,12 +9,13 @@
     <script>
       (() => {
         const url = new URL(window.location.href);
-        if (!url.searchParams.has("v")) {
-          url.searchParams.set("v", String(Date.now()));
+        const workingVersion = "20261204-bright-colors";
+        if (url.searchParams.get("v") !== workingVersion) {
+          url.searchParams.set("v", workingVersion);
           window.location.replace(url.toString());
         }
       })();
-    </script>
+    </script>ipt>
     <script type="module" crossorigin src="/Chel.map/assets/index-B8S9oT85.js"></script>
     <link rel="stylesheet" crossorigin href="/Chel.map/assets/index-D9DmeziD.css">
   </head>
