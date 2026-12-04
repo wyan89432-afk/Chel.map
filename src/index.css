@@ -166,3 +166,24 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
 .color-cycle-cell.has-gap-fill {
   filter: brightness(1.65) saturate(1.15);
 }
+
+
+/* Reliable ring rendering on mobile Chromium: cut out the marker center. */
+.color-cycle-marker {
+  -webkit-mask: none !important;
+  mask: none !important;
+  filter: none !important;
+  box-shadow: none !important;
+}
+.color-cycle-marker::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border-radius: 50%;
+  background: #0e1013;
+  box-shadow: 0 0 0 1px rgba(255,255,255,.08);
+}
+.color-cycle-cell.has-gap-fill {
+  opacity: 1 !important;
+  filter: none !important;
+}
