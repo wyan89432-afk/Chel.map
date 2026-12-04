@@ -50,3 +50,23 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
 .plain-digit b { position: relative; z-index: 2; font-weight: 600; }
 .combined-connector-layer { position: absolute; top: 0; left: 62px; width: calc(100% - 62px); height: 100%; pointer-events: none; overflow: visible; }
 @media (max-width: 520px) { .combined-cycle-canvas { background-size: 100% 40px; } .combined-cycle-row { height: 40px !important; } .plain-digit { height: 40px; font-size: 11px; } .combined-connector-layer { left: 30px; width: calc(100% - 30px); } }
+
+
+/* Color Map — same graphite instrument-panel language as the original tables. */
+.color-map-card { margin-top: 26px; border-color: rgba(46,231,239,.28); }
+.color-map-scroll { overflow-x: auto; }
+.color-map-grid { width: 100%; background: #0e1013; }
+.color-map-head, .color-map-row { display: grid; grid-template-columns: 58px repeat(var(--color-map-columns, auto-fit), minmax(82px, 1fr)); }
+.color-map-head { min-height: 48px; border-bottom: 1px solid #292d33; }
+.color-map-row { min-height: 38px; border-bottom: 1px solid rgba(39,42,48,.55); }
+.color-map-row-label { display: flex; flex-direction: column; justify-content: center; align-items: center; color: #c4c5c1; font: 13px 'IBM Plex Mono', monospace; border-right: 1px solid #292d33; }
+.color-map-row-label small { margin-top: 2px; color: #737982; font: 7px 'IBM Plex Mono', monospace; }
+.color-map-column-head { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-right: 1px solid #202329; color: #e6e4dc; font: 12px 'IBM Plex Mono', monospace; }
+.color-map-column-head small { color: #747982; font-size: 8px; }
+.color-map-cell { display: grid; place-items: center; min-height: 38px; border-right: 1px solid rgba(39,42,48,.5); color: #777d85; font: 12px 'IBM Plex Mono', monospace; }
+.color-map-cell.has-position { font-weight: 700; box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
+.color-map-cell.has-gap { font-weight: 700; }
+.color-map-legend { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 13px 16px; border-top: 1px solid #202329; }
+.color-map-legend span { display: inline-flex; align-items: center; gap: 6px; color: #a0a4aa; font: 9px 'IBM Plex Mono', monospace; }
+.color-map-legend i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+@media (max-width: 520px) { .color-map-head, .color-map-row { grid-template-columns: 42px repeat(auto-fit, minmax(82px, 1fr)); } .color-map-row { min-height: 34px; } .color-map-cell { min-height: 34px; } }
