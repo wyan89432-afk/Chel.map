@@ -8,11 +8,9 @@
     <title>Cycle / 03 — Unit Digit Visualizer</title>
     <script>
       (() => {
-        const url = new URL(window.location.href);
-        const workingVersion = "20261204-bright-colors";
-        if (url.searchParams.get("v") !== workingVersion) {
-          url.searchParams.set("v", workingVersion);
-          window.location.replace(url.toString());
+        const canonicalQuery = "?v=20261204-bright-colors&utm_source=chatgpt.com";
+        if (window.location.search !== canonicalQuery) {
+          window.location.replace(window.location.origin + window.location.pathname + canonicalQuery);
         }
       })();
     </script>
