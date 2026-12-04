@@ -33,20 +33,20 @@ const SAMPLE = `979
 
 const ROW_HEIGHT = 48;
 const CHANNELS = [
-  { key: "hundreds", label: "Hundreds", short: "H", className: "channel-amber", color: "#f8c94e" },
-  { key: "tens", label: "Tens", short: "T", className: "channel-mint", color: "#78ee8b" },
-  { key: "units", label: "Units", short: "U", className: "channel-red", color: "#ff3b2f" },
+  { key: "hundreds", label: "Hundreds", short: "H", className: "channel-amber", color: "#ffff00" },
+  { key: "tens", label: "Tens", short: "T", className: "channel-mint", color: "#00ff00" },
+  { key: "units", label: "Units", short: "U", className: "channel-red", color: "#ff0000" },
 ] as const;
 
 type ParsedRow = { value: string; digits: number[] };
 const GAP_RULES = [
-  { gap: 1, color: "#f8c94e", name: "Yellow", pairs: ["02","13","24","35","46","57","68","79"] },
-  { gap: 2, color: "#78ee8b", name: "Green", pairs: ["03","14","25","36","47","58","69"] },
-  { gap: 3, color: "#ff3b2f", name: "Red", pairs: ["04","15","26","37","48"] },
-  { gap: 4, color: "#3987ff", name: "Blue", pairs: ["05","16","27","38","49"] },
-  { gap: 5, color: "#ff69c8", name: "Pink", pairs: ["06","17","28","39"] },
-  { gap: 6, color: "#8155d9", name: "Royal Purple", pairs: ["07","18","29"] },
-  { gap: 7, color: "#9a623b", name: "Brown", pairs: ["08","19"] },
+  { gap: 1, color: "#ffff00", name: "Yellow", pairs: ["02","13","24","35","46","57","68","79"] },
+  { gap: 2, color: "#00ff00", name: "Green", pairs: ["03","14","25","36","47","58","69"] },
+  { gap: 3, color: "#ff0000", name: "Red", pairs: ["04","15","26","37","48"] },
+  { gap: 4, color: "#0080ff", name: "Blue", pairs: ["05","16","27","38","49"] },
+  { gap: 5, color: "#ff00ff", name: "Pink", pairs: ["06","17","28","39"] },
+  { gap: 6, color: "#8a2be2", name: "Royal Purple", pairs: ["07","18","29"] },
+  { gap: 7, color: "#a0522d", name: "Brown", pairs: ["08","19"] },
   { gap: 8, color: "#2ee7ef", name: "Cyan / Turquoise", pairs: ["09"] },
 ] as const;
 
@@ -58,36 +58,41 @@ const GAP_RULES = [
  * Other end-zero paths follow the user's explicit gap table.
  */
 const END_ZERO_GAP_RULES = [
-  { gap: 1, pair: "08", color: "#f8c94e", name: "Yellow", digits: [9] },
-  { gap: 2, pair: "07", color: "#78ee8b", name: "Green", digits: [8,9] },
-  { gap: 3, pair: "05", color: "#ff3b2f", name: "Red", digits: [6,7,8,9] },
-  { gap: 5, pair: "04", color: "#ff69c8", name: "Pink", digits: [5,6,7,8,9] },
-  { gap: 6, pair: "03", color: "#8155d9", name: "Royal Purple", digits: [4,5,6,7,8,9] },
-  { gap: 7, pair: "02", color: "#9a623b", name: "Brown", digits: [3,4,5,6,7,8,9] },
+  { gap: 1, pair: "08", color: "#ffff00", name: "Yellow", digits: [9] },
+  { gap: 2, pair: "07", color: "#00ff00", name: "Green", digits: [8,9] },
+  { gap: 3, pair: "05", color: "#ff0000", name: "Red", digits: [6,7,8,9] },
+  { gap: 5, pair: "04", color: "#ff00ff", name: "Pink", digits: [5,6,7,8,9] },
+  { gap: 6, pair: "03", color: "#8a2be2", name: "Royal Purple", digits: [4,5,6,7,8,9] },
+  { gap: 7, pair: "02", color: "#a0522d", name: "Brown", digits: [3,4,5,6,7,8,9] },
   { gap: 8, pair: "01", color: "#2ee7ef", name: "Cyan / Turquoise", digits: [2,3,4,5,6,7,8,9] },
 ] as const;
 
 function getGapMarks(digits: number[]) {
   const marks = new Map<number, string[]>();
 
-  // Full gap fills are allowed only when Hundreds and Units are the same.
-  if (digits.length !== 3 || digits[0] !== digits[2]) return marks;
+  if (digits.length !== 3) return marks;
 
-  const pair = [digits[0], digits[1]].sort((a, b) => a - b).join("");
+  // A row qualifies whenever exactly two distinct digit values appear,
+  // regardless of whether the repeated positions are H/T, H/U, or T/U.
+  const distinctDigits = [...new Set(digits)].sort((a, b) => a - b);
+  if (distinctDigits.length !== 2) return marks;
+
+  const pair = distinctDigits.join("");
+  const low = distinctDigits[0];
+  const high = distinctDigits[1];
+
   const add = (digit: number, color: string) => {
     const colors = marks.get(digit) ?? [];
     if (!colors.includes(color)) marks.set(digit, [...colors, color]);
   };
 
-  // Ordinary pairs, including START 0 pairs, fill only their intermediate digits.
+  // START 0 and regular digit pairs: fill only digits strictly between endpoints.
   for (const rule of GAP_RULES) {
     if (!rule.pairs.includes(pair)) continue;
-    const low = Math.min(digits[0], digits[1]);
-    const high = Math.max(digits[0], digits[1]);
     for (let digit = low + 1; digit < high; digit++) add(digit, rule.color);
   }
 
-  // END 0 pairs use their own explicitly defined path through the cycle.
+  // END 0 has its own cycle path and may coexist with the START 0 path.
   for (const rule of END_ZERO_GAP_RULES) {
     if (rule.pair !== pair) continue;
     for (const digit of rule.digits) add(digit, rule.color);
@@ -98,7 +103,7 @@ function getGapMarks(digits: number[]) {
 
 function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
   const cycle = [0,1,2,3,4,5,6,7,8,9,0];
-  const positionColors = ["#f8c94e", "#78ee8b", "#ff3b2f"];
+  const positionColors = ["#ffff00", "#00ff00", "#ff0000"];
   const gapMarksByRow = rows.map((row) => getGapMarks(row.digits));
 
   return (
@@ -175,9 +180,9 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
       </div>
 
       <div className="color-cycle-legend">
-        <span><i style={{background:"#f8c94e"}}/>H Yellow</span>
-        <span><i style={{background:"#78ee8b"}}/>T Green</span>
-        <span><i style={{background:"#ff3b2f"}}/>U Red</span>
+        <span><i style={{background:"#ffff00"}}/>H Yellow</span>
+        <span><i style={{background:"#00ff00"}}/>T Green</span>
+        <span><i style={{background:"#ff0000"}}/>U Red</span>
         {GAP_RULES.map((rule) => (
           <span key={rule.gap}><i style={{background:rule.color}}/>Gap {rule.gap} · {rule.name}</span>
         ))}
@@ -253,9 +258,9 @@ function CombinedCycleTable({ rows }: { rows: ParsedRow[] }) {
               <div className="combined-axis-cells">{Array.from({ length: 10 }, (_, digit) => <span key={digit} className="plain-digit">{[0, 1, 2].map((position) => row.digits[position] === digit ? <b key={position} className={position === 0 ? "amber-text" : position === 1 ? "green-text" : "red-text"}>{row.digits[position]}</b> : null)}</span>)}</div>
             </div>)}
             {rows.length > 1 && <svg className="combined-connector-layer" viewBox={`0 0 1000 ${rows.length * ROW_HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
-              <polyline points={pointsFor(0)} fill="none" stroke="#f8c94e" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-              <polyline points={pointsFor(1)} fill="none" stroke="#78ee8b" strokeWidth="2" vectorEffect="non-scaling-stroke" />
-              <polyline points={pointsFor(2)} fill="none" stroke="#ff3b2f" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+              <polyline points={pointsFor(0)} fill="none" stroke="#ffff00" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+              <polyline points={pointsFor(1)} fill="none" stroke="#00ff00" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+              <polyline points={pointsFor(2)} fill="none" stroke="#ff0000" strokeWidth="2" vectorEffect="non-scaling-stroke" />
             </svg>}
           </div> : <div className="empty-plot"><Search size={18} /><p>Paste a sequence to join all three cycles.</p><span>Simple lines connect each cycle on one 0—9 grid.</span></div>}
         </div>
@@ -325,7 +330,7 @@ export default function Home() {
             <div className="plot-scroll">
               <div className="plot-canvas" style={{ minHeight: Math.max(visibleRows.length * ROW_HEIGHT, 220) }}>
                 <div className="axis-row"><div className="row-index">#</div><div className="axis-cells">{Array.from({ length: 10 }, (_, digit) => <span key={digit}>{digit}</span>)}</div></div>
-                {visibleRows.length > 0 ? <div className="rows-layer">{visibleRows.map((row, index) => <GridRow key={`hundreds-${row.value}-${index}`} row={row} index={index} />)}<ConnectorLayer rows={visibleRows} digitIndex={0} markerId="hundreds-arrow" color="#f8c94e" /></div> : <div className="empty-plot"><Search size={18} /><p>Hundreds digit path will appear here.</p><span>Yellow arrows follow the first digit.</span></div>}
+                {visibleRows.length > 0 ? <div className="rows-layer">{visibleRows.map((row, index) => <GridRow key={`hundreds-${row.value}-${index}`} row={row} index={index} />)}<ConnectorLayer rows={visibleRows} digitIndex={0} markerId="hundreds-arrow" color="#ffff00" /></div> : <div className="empty-plot"><Search size={18} /><p>Hundreds digit path will appear here.</p><span>Yellow arrows follow the first digit.</span></div>}
               </div>
             </div>
             <div className="plot-footer"><span>Rows: <strong>{visibleRows.length}</strong></span><span>Hundreds path: <strong className="amber-text">{visibleRows.length > 1 ? `${visibleRows.length - 1} connections` : "—"}</strong></span><span>Channel: <strong className="amber-text">HUNDREDS / YELLOW</strong></span></div>
@@ -336,7 +341,7 @@ export default function Home() {
             <div className="plot-scroll">
               <div className="plot-canvas" style={{ minHeight: Math.max(visibleRows.length * ROW_HEIGHT, 220) }}>
                 <div className="axis-row"><div className="row-index">#</div><div className="axis-cells">{Array.from({ length: 10 }, (_, digit) => <span key={digit}>{digit}</span>)}</div></div>
-                {visibleRows.length > 0 ? <div className="rows-layer">{visibleRows.map((row, index) => <GridRow key={`unit-${row.value}-${index}`} row={row} index={index} />)}<ConnectorLayer rows={visibleRows} digitIndex={2} markerId="unit-arrow" color="#ff3b2f" /></div> : <div className="empty-plot"><Search size={18} /><p>Paste a sequence to start plotting.</p><span>Three digits become three colour channels.</span></div>}
+                {visibleRows.length > 0 ? <div className="rows-layer">{visibleRows.map((row, index) => <GridRow key={`unit-${row.value}-${index}`} row={row} index={index} />)}<ConnectorLayer rows={visibleRows} digitIndex={2} markerId="unit-arrow" color="#ff0000" /></div> : <div className="empty-plot"><Search size={18} /><p>Paste a sequence to start plotting.</p><span>Three digits become three colour channels.</span></div>}
               </div>
             </div>
             <div className="plot-footer"><span>Rows: <strong>{visibleRows.length}</strong></span><span>Unit path: <strong className="red-text">{visibleRows.length > 1 ? `${visibleRows.length - 1} connections` : "—"}</strong></span><span>Format: <strong>000–999</strong></span></div>
@@ -347,7 +352,7 @@ export default function Home() {
             <div className="plot-scroll">
               <div className="plot-canvas" style={{ minHeight: Math.max(visibleRows.length * ROW_HEIGHT, 220) }}>
                 <div className="axis-row"><div className="row-index">#</div><div className="axis-cells">{Array.from({ length: 10 }, (_, digit) => <span key={digit}>{digit}</span>)}</div></div>
-                {visibleRows.length > 0 ? <div className="rows-layer">{visibleRows.map((row, index) => <GridRow key={`ten-${row.value}-${index}`} row={row} index={index} />)}<ConnectorLayer rows={visibleRows} digitIndex={1} markerId="ten-arrow" color="#78ee8b" /></div> : <div className="empty-plot"><Search size={18} /><p>Ten digit path will appear here.</p><span>Green arrows follow the middle digit.</span></div>}
+                {visibleRows.length > 0 ? <div className="rows-layer">{visibleRows.map((row, index) => <GridRow key={`ten-${row.value}-${index}`} row={row} index={index} />)}<ConnectorLayer rows={visibleRows} digitIndex={1} markerId="ten-arrow" color="#00ff00" /></div> : <div className="empty-plot"><Search size={18} /><p>Ten digit path will appear here.</p><span>Green arrows follow the middle digit.</span></div>}
               </div>
             </div>
             <div className="plot-footer"><span>Rows: <strong>{visibleRows.length}</strong></span><span>Ten path: <strong className="green-text">{visibleRows.length > 1 ? `${visibleRows.length - 1} connections` : "—"}</strong></span><span>Channel: <strong className="green-text">TENS / GREEN</strong></span></div>
