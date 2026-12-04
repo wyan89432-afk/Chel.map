@@ -148,21 +148,19 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
                     {isGapFill ? null : (
                       <span className="color-cycle-digit-wrap">
                         {channels.length > 0 && (
-                          <span className="color-cycle-rings" aria-hidden="true">
-                            {channels.map((color, ringIndex) => {
-                              const ringSize = 40 + ringIndex * 12;
-                              return (
-                                <i
-                                  key={"ring-" + ringIndex}
-                                  style={{
-                                    borderColor: color,
-                                    width: ringSize + "px",
-                                    height: ringSize + "px",
-                                  }}
-                                />
-                              );
-                            })}
-                          </span>
+                          <span
+                            className="color-cycle-marker"
+                            aria-hidden="true"
+                            style={{
+                              background: channels.length === 1
+                                ? channels[0]
+                                : `conic-gradient(${channels.map((color, index) => {
+                                    const start = (index / channels.length) * 100;
+                                    const end = ((index + 1) / channels.length) * 100;
+                                    return `${color} ${start}% ${end}%`;
+                                  }).join(", ")})`,
+                            }}
+                          />
                         )}
                         <span className="color-cycle-digit">{digit}</span>
                       </span>
