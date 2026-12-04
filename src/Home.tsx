@@ -40,62 +40,45 @@ const CHANNELS = [
 
 type ParsedRow = { value: string; digits: number[] };
 const GAP_RULES = [
-  { gap: 1, color: "#ffff00", name: "Yellow", pairs: ["02","13","24","35","46","57","68","79"] },
-  { gap: 2, color: "#00ff00", name: "Green", pairs: ["03","14","25","36","47","58","69"] },
-  { gap: 3, color: "#ff0000", name: "Red", pairs: ["04","15","26","37","48"] },
+  { gap: 1, color: "#ffff00", name: "Yellow", pairs: ["02","13","24","35","46","57","68","79","80"] },
+  { gap: 2, color: "#00ff00", name: "Green", pairs: ["03","14","25","36","47","58","69","70"] },
+  { gap: 3, color: "#ff0000", name: "Red", pairs: ["04","15","26","37","48","50"] },
   { gap: 4, color: "#0080ff", name: "Blue", pairs: ["05","16","27","38","49"] },
-  { gap: 5, color: "#ff00ff", name: "Pink", pairs: ["06","17","28","39"] },
-  { gap: 6, color: "#8a2be2", name: "Royal Purple", pairs: ["07","18","29"] },
-  { gap: 7, color: "#a0522d", name: "Brown", pairs: ["08","19"] },
-  { gap: 8, color: "#2ee7ef", name: "Cyan / Turquoise", pairs: ["09"] },
+  { gap: 5, color: "#ff00ff", name: "Pink", pairs: ["06","17","28","39","40"] },
+  { gap: 6, color: "#8a2be2", name: "Royal Purple", pairs: ["07","18","29","30"] },
+  { gap: 7, color: "#a0522d", name: "Brown", pairs: ["08","19","20"] },
+  { gap: 8, color: "#2ee7ef", name: "Cyan / Turquoise", pairs: ["09","10"] },
 ] as const;
 
 /*
- * End-zero pairs are intentionally separate from start-zero pairs.
- * The same pair 05 has two meanings:
- *   Gap 3: 5 -> END 0, fill 6,7,8,9 in red.
- *   Gap 4: START 0 -> 5, fill 1,2,3,4 in blue.
- * Other end-zero paths follow the user's explicit gap table.
+ * Pair strings follow the 0 → 1 → ... → 9 → END 0 cycle direction.
+ * Both orientations are checked. Thus 800 can match 08 (Gap 7) and
+ * 80 (Gap 1) at the same time, and both colors remain visible.
  */
-const END_ZERO_GAP_RULES = [
-  { gap: 1, pair: "08", color: "#ffff00", name: "Yellow", digits: [9] },
-  { gap: 2, pair: "07", color: "#00ff00", name: "Green", digits: [8,9] },
-  { gap: 3, pair: "05", color: "#ff0000", name: "Red", digits: [6,7,8,9] },
-  { gap: 5, pair: "04", color: "#ff00ff", name: "Pink", digits: [5,6,7,8,9] },
-  { gap: 6, pair: "03", color: "#8a2be2", name: "Royal Purple", digits: [4,5,6,7,8,9] },
-  { gap: 7, pair: "02", color: "#a0522d", name: "Brown", digits: [3,4,5,6,7,8,9] },
-  { gap: 8, pair: "01", color: "#2ee7ef", name: "Cyan / Turquoise", digits: [2,3,4,5,6,7,8,9] },
-] as const;
-
 function getGapMarks(digits: number[]) {
   const marks = new Map<number, string[]>();
-
   if (digits.length !== 3) return marks;
 
-  // A row qualifies whenever exactly two distinct digit values appear,
-  // regardless of whether the repeated positions are H/T, H/U, or T/U.
-  const distinctDigits = [...new Set(digits)].sort((a, b) => a - b);
+  const distinctDigits = [...new Set(digits)];
   if (distinctDigits.length !== 2) return marks;
 
-  const pair = distinctDigits.join("");
-  const low = distinctDigits[0];
-  const high = distinctDigits[1];
-
-  const add = (digit: number, color: string) => {
-    const colors = marks.get(digit) ?? [];
-    if (!colors.includes(color)) marks.set(digit, [...colors, color]);
+  const add = (cycleIndex: number, color: string) => {
+    const colors = marks.get(cycleIndex) ?? [];
+    if (!colors.includes(color)) marks.set(cycleIndex, [...colors, color]);
   };
 
-  // START 0 and regular digit pairs: fill only digits strictly between endpoints.
   for (const rule of GAP_RULES) {
-    if (!rule.pairs.includes(pair)) continue;
-    for (let digit = low + 1; digit < high; digit++) add(digit, rule.color);
-  }
+    for (const from of distinctDigits) {
+      for (const to of distinctDigits) {
+        if (from === to || !rule.pairs.includes(`${from}${to}`)) continue;
 
-  // END 0 has its own cycle path and may coexist with the START 0 path.
-  for (const rule of END_ZERO_GAP_RULES) {
-    if (rule.pair !== pair) continue;
-    for (const digit of rule.digits) add(digit, rule.color);
+        const startIndex = from === 0 ? 0 : from;
+        const endIndex = to === 0 ? 10 : to;
+        for (let cycleIndex = startIndex + 1; cycleIndex < endIndex; cycleIndex++) {
+          add(cycleIndex, rule.color);
+        }
+      }
+    }
   }
 
   return marks;
@@ -127,14 +110,14 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
                 const channels = row.digits.flatMap((value, position) =>
                   value === digit ? [positionColors[position]] : []
                 );
-                const gapColors = gapMarksByRow[rowIndex].get(digit) ?? [];
+                const gapColors = gapMarksByRow[rowIndex].get(cycleIndex) ?? [];
                 const isGapFill = channels.length === 0 && gapColors.length > 0;
 
                 return (
                   <div
                     key={"color-cycle-cell-" + rowIndex + "-" + cycleIndex}
                     className={"color-cycle-cell" + (channels.length ? " has-cycle-color" : "") + (isGapFill ? " has-gap-fill" : "")}
-                    style={isGapFill ? { backgroundColor: gapColors[0] } : undefined}
+                    style={isGapFill ? { background: gapColors.length === 1 ? gapColors[0] : `conic-gradient(${gapColors.map((color, index) => { const start = (index / gapColors.length) * 100; const end = ((index + 1) / gapColors.length) * 100; return `${color} ${start}% ${end}%`; }).join(", ")})` } : undefined}
                     title={channels.length
                       ? "Cycle position: " + channels.length + " color ring(s)"
                       : isGapFill
@@ -189,7 +172,7 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
       <div className="plot-footer">
         <span>Rows: <strong>{rows.length}</strong></span>
         <span>Cycle positions per row: <strong>11</strong></span>
-        <span>Gap fill condition: <strong>H = U</strong></span>
+        <span>Gap fill condition: <strong>2 distinct digits</strong></span>
       </div>
     </div>
   );
