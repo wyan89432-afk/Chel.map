@@ -278,7 +278,8 @@ export default function Home() {
             <div className="plot-footer"><span>Rows: <strong>{visibleRows.length}</strong></span><span>Ten path: <strong className="green-text">{visibleRows.length > 1 ? `${visibleRows.length - 1} connections` : "—"}</strong></span><span>Channel: <strong className="green-text">TENS / GREEN</strong></span></div>
           </div>
         </div>
-        <CombinedCycleTable rows={visibleRows} />\n        <ColorMapTable rows={visibleRows} />
+        <CombinedCycleTable rows={visibleRows} />
+        <ColorMapTable rows={visibleRows} />
         <footer className="page-footer"><span>Built for pattern reading</span><span>Graphite field · Signal channels · v1.0</span></footer>
       </section>
     </main>
