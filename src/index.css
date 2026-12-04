@@ -52,51 +52,72 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
 @media (max-width: 520px) { .combined-cycle-canvas { background-size: 100% 40px; } .combined-cycle-row { height: 40px !important; } .plain-digit { height: 40px; font-size: 11px; } .combined-connector-layer { left: 30px; width: calc(100% - 30px); } }
 
 
-/* Horizontal 0-to-0 Color Cycle table. */
+/* Screenshot-matched horizontal 0-to-0 cycle: full digits, ring markers, solid gap cells. */
 .color-cycle-card { margin-top: 26px; border-color: rgba(46,231,239,.28); }
 .color-cycle-scroll { width: 100%; overflow-x: auto; }
 .color-cycle-grid { width: 100%; min-width: 760px; background: #0e1013; }
-.color-cycle-head,
 .color-cycle-row {
   display: grid;
   grid-template-columns: 88px repeat(11, minmax(52px, 1fr));
+  min-height: 58px;
+  border-bottom: 1px solid rgba(39,42,48,.55);
 }
-.color-cycle-head { min-height: 48px; border-bottom: 1px solid #292d33; }
-.color-cycle-row { min-height: 48px; border-bottom: 1px solid rgba(39,42,48,.55); }
 .color-cycle-row-label {
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  gap: 3px;
+  gap: 4px;
   border-right: 1px solid #292d33;
-  color: #c4c5c1;
-  font: 11px 'IBM Plex Mono', monospace;
+  color: #aeb2b8;
+  font: 9px 'IBM Plex Mono', monospace;
+  white-space: nowrap;
 }
-.color-cycle-row-label strong { color: #aeb2b8; font-size: 10px; }
-.color-cycle-row-label small { color: #777d85; font: 9px 'IBM Plex Mono', monospace; }
-.color-cycle-column-head {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 3px;
-  border-right: 1px solid #202329;
-  color: #e6e4dc;
-  font: 12px 'IBM Plex Mono', monospace;
-}
-.color-cycle-column-head strong { font-size: 13px; }
-.color-cycle-column-head small { color: #747982; font-size: 7px; letter-spacing: .02em; }
+.color-cycle-row-label strong { font-size: 9px; font-weight: 600; }
+.color-cycle-row-label small { color: #777d85; font: 10px 'IBM Plex Mono', monospace; }
 .color-cycle-cell {
+  position: relative;
   display: grid;
   place-items: center;
-  min-height: 48px;
-  border-right: 1px solid rgba(39,42,48,.5);
-  color: #101216;
-  font: 700 13px 'IBM Plex Mono', monospace;
+  min-height: 58px;
+  border-right: 1px solid rgba(39,42,48,.35);
+  background: transparent;
+  color: #e5e5e5;
+  font: 16px 'IBM Plex Mono', monospace;
 }
-.color-cycle-cell.has-cycle-color { box-shadow: inset 0 0 0 1px rgba(255,255,255,.18); }
-.color-cycle-cell.has-gap-fill { border-radius: 0; }
+.color-cycle-cell.has-cycle-color { overflow: visible; z-index: 1; }
+.color-cycle-cell.has-gap-fill { border-radius: 0; z-index: 2; }
+.color-cycle-digit-wrap {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+}
+.color-cycle-digit {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  color: #e8e8e8;
+  line-height: 1;
+}
+.color-cycle-rings {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+}
+.color-cycle-rings i {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  box-sizing: border-box;
+  border: 4px solid;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
 .color-cycle-empty {
   min-height: 78px;
   display: grid;
@@ -106,25 +127,32 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
   font: 10px 'IBM Plex Mono', monospace;
   text-align: center;
 }
-.color-map-legend {
+.color-cycle-legend {
   display: flex;
   flex-wrap: wrap;
   gap: 10px 16px;
   padding: 13px 16px;
   border-top: 1px solid #202329;
 }
-.color-map-legend span {
+.color-cycle-legend span {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   color: #a0a4aa;
   font: 9px 'IBM Plex Mono', monospace;
 }
-.color-map-legend i { width: 9px; height: 9px; border-radius: 2px; display: inline-block; }
+.color-cycle-legend i {
+  width: 9px;
+  height: 9px;
+  border-radius: 2px;
+  display: inline-block;
+}
 @media (max-width: 520px) {
   .color-cycle-grid { min-width: 700px; }
-  .color-cycle-head, .color-cycle-row { grid-template-columns: 70px repeat(11, minmax(50px, 1fr)); }
-  .color-cycle-cell, .color-cycle-row { min-height: 42px; }
-  .color-cycle-cell { min-height: 42px; }
-  .color-cycle-column-head small { font-size: 6px; }
+  .color-cycle-row {
+    grid-template-columns: 70px repeat(11, minmax(50px, 1fr));
+    min-height: 48px;
+  }
+  .color-cycle-cell { min-height: 48px; font-size: 14px; }
+  .color-cycle-rings i { border-width: 3px; }
 }
