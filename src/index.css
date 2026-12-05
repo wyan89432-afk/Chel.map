@@ -224,3 +224,32 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
   .color-cycle-cell { min-height: 48px; font-size: 14px; }
   .color-cycle-ring { width: 34px; height: 34px; }
 }
+
+
+/* High-visibility yellow override: avoid muted/amber rendering for H and Gap 1. */
+.channel-amber {
+  background: #ffff00 !important;
+  filter: brightness(2.8) saturate(1.6) !important;
+}
+.digit-glyph.is-amber {
+  color: #ffff00 !important;
+  border-color: #ffff00 !important;
+  text-shadow: 0 0 8px #ffff00, 0 0 18px #ffff00, 0 0 26px #ffff00 !important;
+  box-shadow: 0 0 12px #ffff00, 0 0 22px #ffff00, inset 0 0 6px #ffff00 !important;
+  filter: brightness(2.8) saturate(1.6) !important;
+}
+.render-button {
+  background: #ffff00 !important;
+  color: #080808 !important;
+  filter: brightness(2.8) saturate(1.6) !important;
+}
+.color-cycle-cell.gap-one-yellow {
+  background-color: #ffff00 !important;
+  background-image: none !important;
+  filter: brightness(2.8) saturate(1.6) !important;
+}
+.color-cycle-legend i.gap-one-yellow {
+  background-color: #ffff00 !important;
+  color: #ffff00 !important;
+  filter: brightness(2.8) saturate(1.6) !important;
+}
