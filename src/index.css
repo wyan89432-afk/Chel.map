@@ -255,3 +255,45 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
   color: #ffff00 !important;
   filter: brightness(2.8) saturate(1.6) !important;
 }
+
+
+/* Lock semantic yellow to true RGB yellow; prevent browser dark-mode tinting. */
+.render-button,
+.render-button:hover,
+.render-button:active {
+  color-scheme: only light !important;
+  forced-color-adjust: none !important;
+  background: #ffff00 !important;
+  background-color: rgb(255, 255, 0) !important;
+  background-image: none !important;
+  color: #080808 !important;
+  opacity: 1 !important;
+  filter: none !important;
+  mix-blend-mode: normal !important;
+  box-shadow: 0 0 0 1px #ffff00, 0 0 14px 4px #ffff00, 0 0 32px 10px #ffff0080 !important;
+}
+.channel-amber,
+.legend-dot.channel-amber,
+.color-cycle-legend i.gap-one-yellow,
+.color-cycle-cell.gap-one-yellow,
+.digit-glyph.is-amber {
+  color-scheme: only light !important;
+  forced-color-adjust: none !important;
+  mix-blend-mode: normal !important;
+}
+.legend-dot.channel-amber,
+.color-cycle-legend i.gap-one-yellow,
+.color-cycle-cell.gap-one-yellow {
+  background: #ffff00 !important;
+  background-color: rgb(255, 255, 0) !important;
+  background-image: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+}
+.digit-glyph.is-amber {
+  color: #ffff00 !important;
+  border-color: #ffff00 !important;
+  text-shadow: 0 0 8px #ffff00, 0 0 18px #ffff00, 0 0 30px #ffff00 !important;
+  box-shadow: 0 0 0 2px #ffff00, 0 0 14px 4px #ffff00 !important;
+  filter: none !important;
+}
