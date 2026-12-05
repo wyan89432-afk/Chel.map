@@ -61,7 +61,9 @@ function getGapMarks(digits: number[]) {
 
   // Keep the actual pair direction: START 0 is cycle position 0,
   // while END 0 is cycle position 10. They are not interchangeable.
-  const presentDigits = new Set(digits);
+  const distinctDigits = [...new Set(digits)];
+  if (distinctDigits.length !== 2) return marks;
+  const presentDigits = new Set(distinctDigits);
 
   const add = (cycleIndex: number, color: string) => {
     const colors = marks.get(cycleIndex) ?? [];
@@ -123,15 +125,17 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
                     key={"color-cycle-cell-" + rowIndex + "-" + cycleIndex}
                     className={"color-cycle-cell" + (channels.length ? " has-cycle-color" : "") + (isGapFill ? " has-gap-fill" : "")}
                     style={isGapFill ? {
-                      // One matching gap must be a solid, exact color.
-                      // Multiple matching gaps share the cell as color slices.
-                      background: gapColors.length === 1
-                        ? gapColors[0]
-                        : `conic-gradient(${gapColors.map((color, index) => {
+                      // Exact color is applied to the cell itself, not a pseudo-element or inherited class.
+                      backgroundColor: gapColors.length === 1 ? gapColors[0] : "transparent",
+                      backgroundImage: gapColors.length > 1
+                        ? `conic-gradient(${gapColors.map((color, index) => {
                             const start = (index / gapColors.length) * 100;
                             const end = ((index + 1) / gapColors.length) * 100;
                             return `${color} ${start}% ${end}%`;
-                          }).join(", ")})`,
+                          }).join(", ")})`
+                        : "none",
+                      backgroundRepeat: "no-repeat",
+                      backgroundSize: "100% 100%",
                     } : undefined}
                     title={channels.length
                       ? "Cycle position: " + channels.length + " color ring(s)"
@@ -181,11 +185,11 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
       </div>
 
       <div className="color-cycle-legend">
-        <span><i style={{background:"#ffff00"}}/>H Yellow</span>
-        <span><i style={{background:"#00ff00"}}/>T Green</span>
-        <span><i style={{background:"#ff0000"}}/>U Red</span>
+        <span><i style={{backgroundColor:"#ffff00", color:"#ffff00"}}/>H Yellow</span>
+        <span><i style={{backgroundColor:"#00ff00", color:"#00ff00"}}/>T Green</span>
+        <span><i style={{backgroundColor:"#ff0000", color:"#ff0000"}}/>U Red</span>
         {GAP_RULES.map((rule) => (
-          <span key={rule.gap}><i style={{background:rule.color}}/>Gap {rule.gap} · {rule.name}</span>
+          <span key={rule.gap}><i style={{backgroundColor:rule.color, color:rule.color}}/>Gap {rule.gap} · {rule.name}</span>
         ))}
       </div>
 
@@ -224,8 +228,12 @@ function GridRow({ row, index }: { row: ParsedRow; index: number }) {
             <div key={digit} className="digit-cell">
               <span
                 className={`digit-glyph ${isHundreds ? "is-amber" : ""} ${isTens ? "is-mint" : ""} ${isUnits ? "is-red" : ""} ${isRepeated ? "is-repeated" : ""} ${positions.length === 3 ? "is-triple" : ""}`}
-                style={{ color: isHundreds ? "#ffff00" : isTens ? "#00ff00" : isUnits ? "#ff0000" : undefined, textShadow: isHundreds ? "0 0 8px #ffff00, 0 0 14px #ffff00" : isTens ? "0 0 8px #00ff00, 0 0 14px #00ff00" : isUnits ? "0 0 8px #ff0000, 0 0 14px #ff0000" : undefined }}
-                style={{ color: isHundreds ? "#ffff00" : isTens ? "#00ff00" : isUnits ? "#ff0000" : undefined, textShadow: isHundreds ? "0 0 8px #ffff00, 0 0 14px #ffff00" : isTens ? "0 0 8px #00ff00, 0 0 14px #00ff00" : isUnits ? "0 0 8px #ff0000, 0 0 14px #ff0000" : undefined }}
+                style={{
+                  color: isHundreds ? "#ffff00" : isTens ? "#00ff00" : isUnits ? "#ff0000" : undefined,
+                  borderColor: isHundreds ? "#ffff00" : isTens ? "#00ff00" : isUnits ? "#ff0000" : "transparent",
+                  boxShadow: isHundreds ? "0 0 10px #ffff00, inset 0 0 5px #ffff0033" : isTens ? "0 0 10px #00ff00, inset 0 0 5px #00ff0033" : isUnits ? "0 0 10px #ff0000, inset 0 0 5px #ff000033" : "none",
+                  textShadow: isHundreds ? "0 0 8px #ffff00, 0 0 14px #ffff00" : isTens ? "0 0 8px #00ff00, 0 0 14px #00ff00" : isUnits ? "0 0 8px #ff0000, 0 0 14px #ff0000" : undefined
+                }}
               >
                 {digit}
               </span>
