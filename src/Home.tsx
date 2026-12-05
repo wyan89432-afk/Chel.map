@@ -39,6 +39,7 @@ const CHANNELS = [
 ] as const;
 
 type ParsedRow = { value: string; digits: number[] };
+const GAP_ONE_COLOR = "#ffff00";
 const GAP_RULES = [
   { gap: 1, color: "#ffff00", name: "Yellow", pairs: ["02","13","24","35","46","57","68","79","80"] },
   { gap: 2, color: "#00ff00", name: "Green", pairs: ["03","14","25","36","47","58","69","70"] },
@@ -248,9 +249,9 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
                         {distinctMark.frameColors.map((color, index) => (
                           <span
                             key={"frame-" + color + "-" + index}
-                            className={`distinct-gap-frame${color.toLowerCase() === CHANNELS[0].color ? " gap-one-frame" : ""}`}
+                            className={`distinct-gap-frame${color.toLowerCase() === GAP_ONE_COLOR ? " gap-one-frame" : ""}`}
                             style={{
-                              borderColor: color.toLowerCase() === "#ffff00" ? "rgb(255, 255, 0)" : color,
+                              borderColor: color.toLowerCase() === GAP_ONE_COLOR ? GAP_ONE_COLOR : color,
                               borderStyle: "solid",
                               backgroundColor: "transparent",
                               backgroundImage: "none",
@@ -450,11 +451,7 @@ export default function Home() {
           <div className="section-heading"><span>Colour channels</span><span className="legend-live">LIVE</span></div>
           {CHANNELS.map((channel) => <div className="legend-row" key={channel.key}><span className={`legend-dot ${channel.className}`} style={{
             backgroundColor: channel.color,
-            boxShadow: channel.key === "hundreds"
-              ? "0 0 8px 2px #ffff00, 0 0 18px #ffff00"
-              : channel.key === "tens"
-                ? "0 0 8px 2px #00ff00, 0 0 18px #00ff00"
-                : "0 0 8px 2px #ff0000, 0 0 18px #ff0000"
+            boxShadow: "none"
           }} /><span>{channel.label}</span><kbd>{channel.short}</kbd></div>)}
         </section>
 
