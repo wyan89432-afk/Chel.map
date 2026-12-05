@@ -109,7 +109,7 @@ function getDistinctDigitMarks(digits: number[], rowValue: string) {
     }
   };
 
-  const addSegment = (from: number, to: number, totalColor?: string) => {
+  const addSegment = (from: number, to: number, totalColors: string[] = []) => {
     const distance = to === 10 ? 10 - from : cycleDistance(from, to);
     const gap = distance - 1;
     if (gap === 0) {
@@ -123,9 +123,9 @@ function getDistinctDigitMarks(digits: number[], rowValue: string) {
     const startColumn = interiorStart(from);
     const current = marks.get(startColumn) ?? { span: gap, frameColors: [], stripeColors: [] };
     if (!current.frameColors.includes(frameColor)) current.frameColors = [...current.frameColors, frameColor];
-    if (totalColor && !current.stripeColors.includes(totalColor)) {
-      current.stripeColors = [...current.stripeColors, totalColor];
-    }
+    totalColors.forEach((color) => {
+      if (!current.stripeColors.includes(color)) current.stripeColors = [...current.stripeColors, color];
+    });
     marks.set(startColumn, current);
     return true;
   };
@@ -152,16 +152,16 @@ function getDistinctDigitMarks(digits: number[], rowValue: string) {
     const leadingTotalColor = colorForGap(b - 1);
     const trailingTotalColor = colorForGap(9 - a);
 
-    // Shared 0→a segment (e.g. 01: blue star when adjacent).
-    addSegment(0, a);
-    // Keep the component square frames, but render the two complete
-    // interpretation stripes independently across their full gap spans.
-    addSegment(a, b);
-    addSegment(b, 10);
-    // First stripe: START-0 through the largest non-zero digit.
-    addCombinedStripe(0, b, leadingTotalColor);
-    // Second stripe: the smallest non-zero digit through END-0.
-    addCombinedStripe(a, 10, trailingTotalColor);
+    // Both interpretation colors are paired at the center of every
+    // actual gap border. Never expand or merge the square-border spans.
+    const pairedVerticalColors = [leadingTotalColor, trailingTotalColor].filter(
+      (color): color is string => Boolean(color)
+    );
+    // Keep the shared START-0 segment/star and place both verticals on
+    // every component gap that has a square border.
+    addSegment(0, a, pairedVerticalColors);
+    addSegment(a, b, pairedVerticalColors);
+    addSegment(b, 10, pairedVerticalColors);
   } else {
     const [first, middle, last] = digits;
     const totalGap = cycleDistance(first, last) - 1;
