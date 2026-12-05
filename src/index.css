@@ -460,3 +460,21 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
 @media (max-width: 520px) {
   .white-consecutive-star { font-size: 21px; }
 }
+
+
+/* Red marker placed in the next free cycle position for a two-digit match. */
+.red-repeated-star {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  z-index: 10;
+  transform: translate(-50%, -50%);
+  color: #ff0000;
+  font: 700 25px/1 'Space Grotesk', sans-serif;
+  -webkit-text-stroke: 1px #ff0000;
+  text-shadow: none;
+  pointer-events: none;
+}
+@media (max-width: 520px) {
+  .red-repeated-star { font-size: 21px; }
+}
