@@ -275,7 +275,9 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
                               style={{
                                 left: `${offset}%`,
                                 backgroundColor: color,
-                                boxShadow: `0 0 8px ${color}, 0 0 14px ${color}`,
+                                opacity: 1,
+                                filter: "none",
+                                boxShadow: "none",
                               }}
                             />
                           );
