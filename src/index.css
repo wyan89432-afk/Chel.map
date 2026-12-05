@@ -442,3 +442,21 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
   box-shadow: none !important;
   pointer-events: none !important;
 }
+
+
+/* White marker for explicitly defined three-consecutive-digit sequences. */
+.white-consecutive-star {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  z-index: 9;
+  transform: translate(-50%, -50%);
+  color: #ffffff;
+  font: 700 25px/1 'Space Grotesk', sans-serif;
+  -webkit-text-stroke: 1px #ffffff;
+  text-shadow: none;
+  pointer-events: none;
+}
+@media (max-width: 520px) {
+  .white-consecutive-star { font-size: 21px; }
+}
