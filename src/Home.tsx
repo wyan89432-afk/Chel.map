@@ -146,28 +146,28 @@ function getDistinctDigitMarks(digits: number[], rowValue: string) {
 
   const zeroCount = digits.filter((digit) => digit === 0).length;
   if (zeroCount === 1) {
-    // Treat the two non-zero digits in their original order, and render
-    // both interpretations: 0,a,b and a,b,END-0.
+    // A zero-containing three-distinct-digit number is shown in both
+    // interpretations: START-0→largest and smallest→END-0.
     const [a, b] = digits.filter((digit) => digit !== 0).sort((left, right) => left - right);
     const leadingTotalColor = colorForGap(b - 1);
     const trailingTotalColor = colorForGap(9 - a);
-
-    // Both interpretation colors are paired at the center of every
-    // actual gap border. Never expand or merge the square-border spans.
     const pairedVerticalColors = [leadingTotalColor, trailingTotalColor].filter(
       (color): color is string => Boolean(color)
     );
-    // Keep the shared START-0 segment/star and place both verticals on
-    // every component gap that has a square border.
+
+    // Preserve each original gap as its own square border. Both full-color
+    // verticals sit together at the center of every existing gap border.
     addSegment(0, a, pairedVerticalColors);
     addSegment(a, b, pairedVerticalColors);
     addSegment(b, 10, pairedVerticalColors);
   } else {
-    const [first, middle, last] = digits;
-    const totalGap = cycleDistance(first, last) - 1;
-    const totalColor = colorForGap(totalGap);
-    addSegment(first, middle, totalColor);
-    addSegment(middle, last, totalColor);
+    // For three non-zero distinct digits, use the two adjacent gaps in
+    // ascending digit order; the smallest-to-largest gap sets the stripe.
+    const [first, middle, last] = [...digits].sort((left, right) => left - right);
+    const totalColor = colorForGap(last - first - 1);
+    const verticalColors = totalColor ? [totalColor] : [];
+    addSegment(first, middle, verticalColors);
+    addSegment(middle, last, verticalColors);
   }
 
   // Preserve the separately specified 130 behavior.
