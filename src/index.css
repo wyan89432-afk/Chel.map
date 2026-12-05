@@ -4,7 +4,7 @@
  * semantic channels, and the asymmetric control-rail/plot layout.
  */
 @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Space+Grotesk:wght@400;500;600;700&display=swap');
-:root { --background: #0a0b0d; --foreground: #f2f0e9; --card: #111317; --card-foreground: #f2f0e9; --border: #25282e; --muted: #8f9298; --signal-red: #ff0000; --channel-amber: #ffff00; --channel-mint: #00ff00; --plot-width: 920px; --ease-out: cubic-bezier(.23,1,.32,1); }
+:root { color-scheme: only light; forced-color-adjust: none; --background: #0a0b0d; --foreground: #f2f0e9; --card: #111317; --card-foreground: #f2f0e9; --border: #25282e; --muted: #8f9298; --signal-red: #ff0000; --channel-amber: #ffff00; --channel-mint: #00ff00; --plot-width: 920px; --ease-out: cubic-bezier(.23,1,.32,1); }
 * { box-sizing: border-box; }
 html { background: #0a0b0d; }
 body { margin: 0; min-width: 320px; background: #0a0b0d; color: var(--foreground); font-family: 'Space Grotesk', sans-serif; }
@@ -350,4 +350,58 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
   .distinct-gap-frame { border-width: 3px; }
   .distinct-gap-stripe { width: 6px; }
   .zero-gap-star { font-size: 21px; }
+}
+
+
+/* One canonical, unmodified yellow across all H-channel indicators. */
+.channel-amber,
+.legend-dot.channel-amber,
+.color-cycle-legend i.h-yellow-swatch,
+.color-cycle-legend i.gap-one-yellow,
+.distinct-gap-frame.gap-one-frame,
+.render-button,
+.render-button:hover,
+.render-button:focus,
+.render-button:active {
+  color-scheme: only light !important;
+  forced-color-adjust: none !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  opacity: 1 !important;
+  filter: none !important;
+  -webkit-filter: none !important;
+  mix-blend-mode: normal !important;
+}
+
+.legend-dot.channel-amber,
+.color-cycle-legend i.h-yellow-swatch,
+.color-cycle-legend i.gap-one-yellow {
+  background: #ffff00 !important;
+  background-color: #ffff00 !important;
+  background-image: none !important;
+  color: #ffff00 !important;
+  box-shadow: none !important;
+}
+
+.distinct-gap-frame.gap-one-frame {
+  border: 4px solid #ffff00 !important;
+  border-color: #ffff00 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.render-button,
+.render-button:hover,
+.render-button:focus,
+.render-button:active {
+  background: #ffff00 !important;
+  background-color: #ffff00 !important;
+  background-image: none !important;
+  color: #080808 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+@media (max-width: 520px) {
+  .distinct-gap-frame.gap-one-frame { border-width: 3px !important; }
 }
