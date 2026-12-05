@@ -115,17 +115,29 @@ function getDistinctDigitMarks(digits: number[], rowValue: string) {
     if (gap === 0) {
       const secondPosition = to === 10 ? 10 : to;
       stars.add(secondPosition < 10 ? secondPosition + 1 : 0);
-      return;
+      return false;
     }
 
     const frameColor = colorForGap(gap);
-    if (!frameColor) return;
+    if (!frameColor) return false;
     const startColumn = interiorStart(from);
     const current = marks.get(startColumn) ?? { span: gap, frameColors: [], stripeColors: [] };
     if (!current.frameColors.includes(frameColor)) current.frameColors = [...current.frameColors, frameColor];
     if (totalColor && !current.stripeColors.includes(totalColor)) {
       current.stripeColors = [...current.stripeColors, totalColor];
     }
+    marks.set(startColumn, current);
+    return true;
+  };
+
+  // If both component gaps are adjacent-digit stars, keep the combined
+  // full-gap color visible as a standalone vertical stripe.
+  const addCombinedStripe = (from: number, to: number, color?: string) => {
+    const gap = to - from - 1;
+    if (!color || gap <= 0) return;
+    const startColumn = interiorStart(from);
+    const current = marks.get(startColumn) ?? { span: gap, frameColors: [], stripeColors: [] };
+    if (!current.stripeColors.includes(color)) current.stripeColors = [...current.stripeColors, color];
     marks.set(startColumn, current);
   };
 
@@ -140,9 +152,11 @@ function getDistinctDigitMarks(digits: number[], rowValue: string) {
     // Shared 0→a segment (e.g. 01: blue star when adjacent).
     addSegment(0, a);
     // Leading-zero interpretation: a→b, with the full 0→b gap stripe.
-    addSegment(a, b, leadingTotalColor);
+    const leadingHasSegmentGap = addSegment(a, b, leadingTotalColor);
+    if (!leadingHasSegmentGap) addCombinedStripe(0, b, leadingTotalColor);
     // Trailing-zero interpretation: b→END-0, with the full a→END-0 stripe.
-    addSegment(b, 10, trailingTotalColor);
+    const trailingHasSegmentGap = addSegment(b, 10, trailingTotalColor);
+    if (!trailingHasSegmentGap) addCombinedStripe(a, 10, trailingTotalColor);
   } else {
     const [first, middle, last] = digits;
     const totalGap = cycleDistance(first, last) - 1;
