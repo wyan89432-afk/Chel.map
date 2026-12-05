@@ -34,10 +34,12 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
 .table-stack { display: grid; gap: 26px; width: 100%; max-width: var(--plot-width); } .plot-card { width: 100%; max-width: var(--plot-width); border: 1px solid #282c32; background: #0e1013; box-shadow: 0 25px 80px rgba(0,0,0,.25); } .plot-topline, .plot-footer { display: flex; justify-content: space-between; padding: 12px 17px; color: #666b72; font: 9px 'IBM Plex Mono', monospace; letter-spacing: .1em; } .plot-topline { border-bottom: 1px solid #202329; } .axis-label { color: #8e9297; } .plot-footer { border-top: 1px solid #202329; letter-spacing: 0; } .plot-footer strong { color: #c3c4c1; font-weight: 500; } .plot-footer .red-text { color: var(--signal-red); } .plot-footer .green-text { color: var(--channel-mint); } .plot-footer .amber-text { color: var(--channel-amber); } .ten-table-card { border-color: rgba(120,238,139,.28); } .hundreds-table-card { border-color: rgba(248,201,78,.38); }
 .plot-scroll { overflow-x: hidden; } .plot-canvas { position: relative; min-width: 0; background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px); background-size: 100% 48px; } .axis-row, .digit-row { display: flex; align-items: center; } .axis-row { height: 42px; color: #a9abb0; border-bottom: 1px solid #272a30; font: 12px 'IBM Plex Mono', monospace; } .row-index { flex: 0 0 62px; padding-left: 17px; color: #575c63; font: 10px 'IBM Plex Mono', monospace; } .digit-cells, .axis-cells { flex: 1; display: grid; grid-template-columns: repeat(10, 1fr); align-items: center; } .axis-cells span { text-align: center; } .rows-layer { position: relative; } .digit-row { position: relative; border-bottom: 1px solid rgba(39,42,48,.48); } .digit-cell { display: flex; align-items: center; justify-content: center; height: 48px; } .digit-glyph { display: grid; place-items: center; width: 28px; height: 28px; color: #d5d3ce; font: 14px 'IBM Plex Mono', monospace; border: 2px solid transparent; border-radius: 50%; transition: transform .18s var(--ease-out), background .18s var(--ease-out); } .digit-glyph.is-amber {
   color: #ffff00 !important;
-  border-color: #ffff00;
-  box-shadow: 0 0 10px #ffff00, inset 0 0 5px #ffff0033;
-  text-shadow: 0 0 8px #ffff00, 0 0 14px #ffff00;
+  border-color: #ffff00 !important;
+  background: transparent !important;
+  box-shadow: 0 0 14px 3px #ffff00, 0 0 30px 8px #ffff00, inset 0 0 8px #ffff00 !important;
+  text-shadow: 0 0 10px #ffff00, 0 0 22px #ffff00, 0 0 36px #ffff00 !important;
   font-weight: 700;
+  filter: brightness(3.5) saturate(2);
 }
 .digit-glyph.is-mint {
   color: #00ff00 !important;
