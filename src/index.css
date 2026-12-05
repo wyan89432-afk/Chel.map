@@ -308,12 +308,16 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
 }
 .distinct-gap-decoration {
   position: absolute;
-  inset: 0;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  right: auto;
   z-index: 4;
   pointer-events: none;
 }
 .distinct-gap-frame {
   position: absolute;
+  inset: 0;
   border: 4px solid;
   border-radius: 0;
   pointer-events: none;
@@ -329,7 +333,7 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
 }
 .zero-gap-star {
   position: absolute;
-  left: 0;
+  left: 50%;
   top: 50%;
   z-index: 7;
   transform: translate(-50%, -50%);
