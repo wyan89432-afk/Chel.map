@@ -142,10 +142,10 @@ function getDistinctDigitMarks(digits: number[], rowValue: string) {
     );
 
     // Preserve each original gap as its own square border. Both full-color
-    // verticals sit together at the center of every existing gap border.
-    addSegment(0, a, pairedVerticalColors);
-    addSegment(a, b, pairedVerticalColors);
-    addSegment(b, 10, pairedVerticalColors);
+    // verticals sit side-by-side at the center of every existing gap border,
+    // including the START-0 and END-0 segments. A zero-gap pair remains a star.
+    const zeroSegments = [[0, a], [a, b], [b, 10]] as const;
+    zeroSegments.forEach(([from, to]) => addSegment(from, to, pairedVerticalColors));
   } else {
     // For three non-zero distinct digits, use the two adjacent gaps in
     // ascending digit order; the smallest-to-largest gap sets the stripe.
