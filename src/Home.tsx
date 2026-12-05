@@ -123,7 +123,7 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
                 return (
                   <div
                     key={"color-cycle-cell-" + rowIndex + "-" + cycleIndex}
-                    className={"color-cycle-cell" + (channels.length ? " has-cycle-color" : "") + (isGapFill ? " has-gap-fill" : "")}
+                    className={"color-cycle-cell" + (channels.length ? " has-cycle-color" : "") + (isGapFill ? " has-gap-fill" : "") + (gapColors.includes("#ffff00") ? " gap-one-yellow" : "")} data-gap-color={isGapFill ? gapColors.join(",") : undefined}
                     style={isGapFill ? {
                       // Exact color is applied to the cell itself, not a pseudo-element or inherited class.
                       backgroundColor: gapColors.length === 1 ? gapColors[0] : "transparent",
@@ -189,7 +189,7 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
         <span><i style={{backgroundColor:"#00ff00", color:"#00ff00"}}/>T Green</span>
         <span><i style={{backgroundColor:"#ff0000", color:"#ff0000"}}/>U Red</span>
         {GAP_RULES.map((rule) => (
-          <span key={rule.gap}><i style={{backgroundColor:rule.color, color:rule.color}}/>Gap {rule.gap} · {rule.name}</span>
+          <span key={rule.gap}><i className={rule.gap === 1 ? "gap-one-yellow" : ""} style={{backgroundColor:rule.color, color:rule.color}}/>Gap {rule.gap} · {rule.name}</span>
         ))}
       </div>
 
@@ -232,7 +232,8 @@ function GridRow({ row, index }: { row: ParsedRow; index: number }) {
                   color: isHundreds ? "#ffff00" : isTens ? "#00ff00" : isUnits ? "#ff0000" : undefined,
                   borderColor: isHundreds ? "#ffff00" : isTens ? "#00ff00" : isUnits ? "#ff0000" : "transparent",
                   boxShadow: isHundreds ? "0 0 10px #ffff00, inset 0 0 5px #ffff0033" : isTens ? "0 0 10px #00ff00, inset 0 0 5px #00ff0033" : isUnits ? "0 0 10px #ff0000, inset 0 0 5px #ff000033" : "none",
-                  textShadow: isHundreds ? "0 0 8px #ffff00, 0 0 14px #ffff00" : isTens ? "0 0 8px #00ff00, 0 0 14px #00ff00" : isUnits ? "0 0 8px #ff0000, 0 0 14px #ff0000" : undefined
+                  textShadow: isHundreds ? "0 0 8px #ffff00, 0 0 14px #ffff00" : isTens ? "0 0 8px #00ff00, 0 0 14px #00ff00" : isUnits ? "0 0 8px #ff0000, 0 0 14px #ff0000" : undefined,
+                  filter: isHundreds ? "brightness(2.8) saturate(1.5)" : undefined
                 }}
               >
                 {digit}
@@ -321,13 +322,13 @@ export default function Home() {
           </div>
           <p id="input-help" className="helper-text">One three-digit value per line. Leading zeroes are preserved.</p>
           {parsed.invalid.length > 0 && <p className="validation-note"><Info size={13} /> Ignored: {parsed.invalid.slice(0, 3).join(", ")}{parsed.invalid.length > 3 ? "…" : ""}</p>}
-          <button className="render-button" onClick={renderSequence}><Play size={15} fill="currentColor" /> Render sequence <ArrowRight size={15} /></button>
+          <button className="render-button" style={{ backgroundColor: "#ffff00", color: "#080808" }} onClick={renderSequence}><Play size={15} fill="currentColor" /> Render sequence <ArrowRight size={15} /></button>
           <div className="secondary-actions"><button onClick={loadSample}><RotateCcw size={14} /> Load sample</button><button onClick={clearAll}><Eraser size={14} /> Refresh table</button></div>
         </section>
 
         <section className="legend" aria-label="Digit position legend">
           <div className="section-heading"><span>Colour channels</span><span className="legend-live">LIVE</span></div>
-          {CHANNELS.map((channel) => <div className="legend-row" key={channel.key}><span className={`legend-dot ${channel.className}`} /><span>{channel.label}</span><kbd>{channel.short}</kbd></div>)}
+          {CHANNELS.map((channel) => <div className="legend-row" key={channel.key}><span className={`legend-dot ${channel.className}`} style={{ backgroundColor: channel.color }} /><span>{channel.label}</span><kbd>{channel.short}</kbd></div>)}
         </section>
 
         <div className="rail-footer"><span>Note</span><strong>wai Yan</strong><p>Unit digits are linked in signal red from row to row.</p></div>
