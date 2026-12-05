@@ -254,7 +254,7 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
                         {distinctMark.frameColors.map((color, index) => (
                           <span
                             key={"frame-" + color + "-" + index}
-                            className="distinct-gap-frame"
+                            className={`distinct-gap-frame${color.toLowerCase() === CHANNELS[0].color ? " gap-one-frame" : ""}`}
                             style={{
                               borderColor: color,
                               borderStyle: "solid",
