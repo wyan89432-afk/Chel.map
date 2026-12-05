@@ -297,3 +297,50 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
   box-shadow: 0 0 0 2px #ffff00, 0 0 14px 4px #ffff00 !important;
   filter: none !important;
 }
+
+
+/* Second method: all three digits differ — thick square gap frames,
+   centered full-height gap-color stripes, and blue stars for zero gaps. */
+.color-cycle-cell.has-distinct-gap {
+  background: transparent;
+  overflow: visible;
+  z-index: 4;
+}
+.distinct-gap-decoration {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.distinct-gap-frame {
+  position: absolute;
+  border: 4px solid;
+  border-radius: 0;
+  pointer-events: none;
+}
+.distinct-gap-stripe {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 6px;
+  transform: translateX(-50%);
+  z-index: 2;
+  pointer-events: none;
+}
+.zero-gap-star {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  z-index: 7;
+  transform: translate(-50%, -50%);
+  color: #0080ff;
+  font: 700 25px/1 'Space Grotesk', sans-serif;
+  -webkit-text-stroke: 1px #0080ff;
+  text-shadow: 0 0 5px #0080ff, 0 0 12px #0080ff, 0 0 20px #0080ff;
+  pointer-events: none;
+}
+@media (max-width: 520px) {
+  .distinct-gap-frame { border-width: 3px; }
+  .distinct-gap-stripe { width: 5px; }
+  .zero-gap-star { font-size: 21px; }
+}
