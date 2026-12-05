@@ -227,7 +227,7 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
                 return (
                   <div
                     key={"color-cycle-cell-" + rowIndex + "-" + cycleIndex}
-                    className={"color-cycle-cell" + (channels.length ? " has-cycle-color" : "") + (isGapFill ? " has-gap-fill" : "") + (isDistinctGap ? " has-distinct-gap" : "") + (hasZeroGapStar ? " has-zero-gap-star" : "")} data-gap-color={isGapFill ? gapColors.join(",") : undefined}
+                    className={"color-cycle-cell" + (channels.length ? " has-cycle-color" : "") + (isGapFill ? " has-gap-fill" : "") + (isDistinctGap ? " has-distinct-gap" : "") + (hasZeroGapStar ? " has-zero-gap-star" : "") + (hasRedRepeatedStar ? " has-red-repeated-star" : "")} data-gap-color={isGapFill ? gapColors.join(",") : undefined}
                     style={isGapFill ? {
                       // Exact color is applied to the cell itself, not a pseudo-element or inherited class.
                       backgroundColor: gapColors.length === 1 ? gapColors[0] : "transparent",
