@@ -331,7 +331,6 @@ export default function Home() {
             backgroundColor: "#ffff00",
             color: "#080808",
             opacity: 1,
-            filter: "brightness(1.25) saturate(1.8)",
             boxShadow: "0 0 10px #ffff00, 0 0 24px #ffff00, 0 0 42px #ffff0088",
             textShadow: "none"
           }} onClick={renderSequence}><Play size={15} fill="currentColor" /> Render sequence <ArrowRight size={15} /></button>
