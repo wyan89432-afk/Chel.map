@@ -333,7 +333,7 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
 }
 .zero-gap-star {
   position: absolute;
-  left: 50%;
+  left: 0;
   top: 50%;
   z-index: 7;
   transform: translate(-50%, -50%);
