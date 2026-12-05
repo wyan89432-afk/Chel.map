@@ -127,6 +127,11 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
                     style={isGapFill ? {
                       // Exact color is applied to the cell itself, not a pseudo-element or inherited class.
                       backgroundColor: gapColors.length === 1 ? gapColors[0] : "transparent",
+                      boxShadow: gapColors.length === 1 && gapColors[0] === "#ffff00"
+                        ? "inset 0 0 0 999px #ffff00, 0 0 12px #ffff00, 0 0 28px #ffff00"
+                        : "none",
+                      filter: "none",
+                      opacity: 1,
                       backgroundImage: gapColors.length > 1
                         ? `conic-gradient(${gapColors.map((color, index) => {
                             const start = (index / gapColors.length) * 100;
@@ -231,9 +236,9 @@ function GridRow({ row, index }: { row: ParsedRow; index: number }) {
                 style={{
                   color: isHundreds ? "#ffff00" : isTens ? "#00ff00" : isUnits ? "#ff0000" : undefined,
                   borderColor: isHundreds ? "#ffff00" : isTens ? "#00ff00" : isUnits ? "#ff0000" : "transparent",
-                  boxShadow: isHundreds ? "0 0 10px #ffff00, inset 0 0 5px #ffff0033" : isTens ? "0 0 10px #00ff00, inset 0 0 5px #00ff0033" : isUnits ? "0 0 10px #ff0000, inset 0 0 5px #ff000033" : "none",
-                  textShadow: isHundreds ? "0 0 8px #ffff00, 0 0 14px #ffff00" : isTens ? "0 0 8px #00ff00, 0 0 14px #00ff00" : isUnits ? "0 0 8px #ff0000, 0 0 14px #ff0000" : undefined,
-                  filter: isHundreds ? "brightness(2.8) saturate(1.5)" : undefined
+                  boxShadow: isHundreds ? "0 0 14px 3px #ffff00, 0 0 30px 8px #ffff00, inset 0 0 8px #ffff00" : isTens ? "0 0 14px 3px #00ff00, 0 0 30px 8px #00ff00, inset 0 0 8px #00ff00" : isUnits ? "0 0 14px 3px #ff0000, 0 0 30px 8px #ff0000, inset 0 0 8px #ff0000" : "none",
+                  textShadow: isHundreds ? "0 0 10px #ffff00, 0 0 22px #ffff00, 0 0 36px #ffff00" : isTens ? "0 0 10px #00ff00, 0 0 22px #00ff00, 0 0 36px #00ff00" : isUnits ? "0 0 10px #ff0000, 0 0 22px #ff0000, 0 0 36px #ff0000" : undefined,
+                  filter: isHundreds ? "brightness(3.5) saturate(2)" : isTens ? "brightness(1.8) saturate(1.7)" : isUnits ? "brightness(1.8) saturate(1.7)" : undefined
                 }}
               >
                 {digit}
@@ -322,13 +327,27 @@ export default function Home() {
           </div>
           <p id="input-help" className="helper-text">One three-digit value per line. Leading zeroes are preserved.</p>
           {parsed.invalid.length > 0 && <p className="validation-note"><Info size={13} /> Ignored: {parsed.invalid.slice(0, 3).join(", ")}{parsed.invalid.length > 3 ? "…" : ""}</p>}
-          <button className="render-button" style={{ backgroundColor: "#ffff00", color: "#080808" }} onClick={renderSequence}><Play size={15} fill="currentColor" /> Render sequence <ArrowRight size={15} /></button>
+          <button className="render-button" style={{
+            backgroundColor: "#ffff00",
+            color: "#080808",
+            opacity: 1,
+            filter: "brightness(1.25) saturate(1.8)",
+            boxShadow: "0 0 10px #ffff00, 0 0 24px #ffff00, 0 0 42px #ffff0088",
+            textShadow: "none"
+          }} onClick={renderSequence}><Play size={15} fill="currentColor" /> Render sequence <ArrowRight size={15} /></button>
           <div className="secondary-actions"><button onClick={loadSample}><RotateCcw size={14} /> Load sample</button><button onClick={clearAll}><Eraser size={14} /> Refresh table</button></div>
         </section>
 
         <section className="legend" aria-label="Digit position legend">
           <div className="section-heading"><span>Colour channels</span><span className="legend-live">LIVE</span></div>
-          {CHANNELS.map((channel) => <div className="legend-row" key={channel.key}><span className={`legend-dot ${channel.className}`} style={{ backgroundColor: channel.color }} /><span>{channel.label}</span><kbd>{channel.short}</kbd></div>)}
+          {CHANNELS.map((channel) => <div className="legend-row" key={channel.key}><span className={`legend-dot ${channel.className}`} style={{
+            backgroundColor: channel.color,
+            boxShadow: channel.key === "hundreds"
+              ? "0 0 8px 2px #ffff00, 0 0 18px #ffff00"
+              : channel.key === "tens"
+                ? "0 0 8px 2px #00ff00, 0 0 18px #00ff00"
+                : "0 0 8px 2px #ff0000, 0 0 18px #ff0000"
+          }} /><span>{channel.label}</span><kbd>{channel.short}</kbd></div>)}
         </section>
 
         <div className="rail-footer"><span>Note</span><strong>wai Yan</strong><p>Unit digits are linked in signal red from row to row.</p></div>
