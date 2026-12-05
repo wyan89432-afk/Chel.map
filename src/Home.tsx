@@ -71,16 +71,41 @@ function getGapMarks(digits: number[]) {
     if (!colors.includes(color)) marks.set(cycleIndex, [...colors, color]);
   };
 
+  // For every two-distinct-digit number containing 0, evaluate BOTH
+  // directions explicitly: 0→digit (leading zero) and digit→END 0
+  // (trailing zero). This keeps 0 at the start and end as separate positions.
+  if (presentDigits.has(0)) {
+    const otherDigit = distinctDigits.find((digit) => digit !== 0)!;
+    const zeroPairs = [
+      { from: 0, to: otherDigit },
+      { from: otherDigit, to: 0 },
+    ];
+
+    for (const pair of zeroPairs) {
+      const startPosition = pair.from === 0 ? 0 : pair.from;
+      const endPosition = pair.to === 0 ? 10 : pair.to;
+      const gap = endPosition - startPosition - 1;
+      const rule = GAP_RULES.find((item) => item.gap === gap);
+      if (!rule || gap <= 0) continue;
+
+      for (let cyclePosition = startPosition + 1; cyclePosition < endPosition; cyclePosition++) {
+        add(cyclePosition, rule.color);
+      }
+    }
+  }
+
+  // Keep the existing pair table for all non-zero pairs. Zero pairs are
+  // handled above so they cannot inherit an incorrectly assigned gap.
   for (const rule of GAP_RULES) {
     for (const pair of rule.pairs) {
       const from = Number(pair[0]);
       const to = Number(pair[1]);
 
+      if (from === 0 || to === 0) continue;
       if (!presentDigits.has(from) || !presentDigits.has(to) || from === to) continue;
 
-      const startPosition = from === 0 ? 0 : from;
-      const endPosition = to === 0 ? 10 : to;
-
+      const startPosition = from;
+      const endPosition = to;
       if (startPosition >= endPosition) continue;
 
       for (let cyclePosition = startPosition + 1; cyclePosition < endPosition; cyclePosition++) {
