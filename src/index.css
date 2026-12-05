@@ -250,14 +250,6 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
   mix-blend-mode: normal !important;
 }
 
-.color-cycle-cell.gap-one-yellow {
-  background: #ffff00 !important;
-  background-color: rgb(255, 255, 0) !important;
-  background-image: none !important;
-  filter: none !important;
-  box-shadow: none !important;
-}
-
 .color-cycle-legend i.h-yellow-swatch,
 .color-cycle-legend i.gap-one-yellow {
   color-scheme: only light;
