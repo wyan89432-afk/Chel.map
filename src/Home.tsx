@@ -99,12 +99,8 @@ function getDistinctDigitMarks(digits: number[], rowValue: string) {
 
   const cycleDistance = (from: number, to: number) => (to - from + 10) % 10;
   const interiorStart = (from: number) => from === 0 ? 1 : from + 1;
-  // Explicit frame palette prevents Gap 1 yellow from ever using Gap 7 brown.
-  const DISTINCT_GAP_FRAME_COLORS: Record<number, string> = {
-    1: "#ffff00", 2: "#00ff00", 3: "#ff0000", 4: "#0080ff",
-    5: "#ff00ff", 6: "#8a2be2", 7: "#a0522d", 8: "#2ee7ef",
-  };
-  const colorForGap = (gap: number) => DISTINCT_GAP_FRAME_COLORS[gap];
+  // Use the single canonical palette shared with repeated-digit gap marks.
+  const colorForGap = (gap: number) => GAP_RULES.find((rule) => rule.gap === gap)?.color;
   const addStripe = (column: number, color: string) => {
     const current = marks.get(column);
     if (current && !current.stripeColors.includes(color)) {
@@ -187,13 +183,11 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
                 return (
                   <div
                     key={"color-cycle-cell-" + rowIndex + "-" + cycleIndex}
-                    className={"color-cycle-cell" + (channels.length ? " has-cycle-color" : "") + (isGapFill ? " has-gap-fill" : "") + (isDistinctGap ? " has-distinct-gap" : "") + (hasZeroGapStar ? " has-zero-gap-star" : "") + (gapColors.includes("#ffff00") ? " gap-one-yellow" : "")} data-gap-color={isGapFill ? gapColors.join(",") : undefined}
+                    className={"color-cycle-cell" + (channels.length ? " has-cycle-color" : "") + (isGapFill ? " has-gap-fill" : "") + (isDistinctGap ? " has-distinct-gap" : "") + (hasZeroGapStar ? " has-zero-gap-star" : "")} data-gap-color={isGapFill ? gapColors.join(",") : undefined}
                     style={isGapFill ? {
                       // Exact color is applied to the cell itself, not a pseudo-element or inherited class.
                       backgroundColor: gapColors.length === 1 ? gapColors[0] : "transparent",
-                      boxShadow: gapColors.length === 1 && gapColors[0] === "#ffff00"
-                        ? "inset 0 0 0 999px #ffff00, 0 0 12px #ffff00, 0 0 28px #ffff00"
-                        : "none",
+                      boxShadow: "none",
                       filter: "none",
                       opacity: 1,
                       backgroundImage: gapColors.length > 1
@@ -298,7 +292,7 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
       </div>
 
       <div className="color-cycle-legend">
-        <span><i style={{backgroundColor:"#ffff00", color:"#ffff00"}}/>H Yellow</span>
+        <span><i className="h-yellow-swatch" style={{backgroundColor:"#ffff00", color:"#ffff00"}}/>H Yellow</span>
         <span><i style={{backgroundColor:"#00ff00", color:"#00ff00"}}/>T Green</span>
         <span><i style={{backgroundColor:"#ff0000", color:"#ff0000"}}/>U Red</span>
         {GAP_RULES.map((rule) => (
@@ -439,7 +433,7 @@ export default function Home() {
             backgroundColor: "#ffff00",
             color: "#080808",
             opacity: 1,
-            boxShadow: "0 0 10px #ffff00, 0 0 24px #ffff00, 0 0 42px #ffff0088",
+            boxShadow: "none",
             textShadow: "none"
           }} onClick={renderSequence}><Play size={15} fill="currentColor" /> Render sequence <ArrowRight size={15} /></button>
           <div className="secondary-actions"><button onClick={loadSample}><RotateCcw size={14} /> Load sample</button><button onClick={clearAll}><Eraser size={14} /> Refresh table</button></div>
