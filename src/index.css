@@ -318,7 +318,7 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
 .distinct-gap-frame {
   position: absolute;
   inset: 0;
-  border: 14px solid;
+  border: 4px solid;
   border-radius: 0;
   opacity: 1;
   filter: none;
@@ -347,7 +347,7 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
   pointer-events: none;
 }
 @media (max-width: 520px) {
-  .distinct-gap-frame { border-width: 10px; }
+  .distinct-gap-frame { border-width: 3px; }
   .distinct-gap-stripe { width: 18px; }
   .zero-gap-star { font-size: 21px; }
 }
