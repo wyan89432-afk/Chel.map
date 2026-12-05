@@ -99,7 +99,12 @@ function getDistinctDigitMarks(digits: number[], rowValue: string) {
 
   const cycleDistance = (from: number, to: number) => (to - from + 10) % 10;
   const interiorStart = (from: number) => from === 0 ? 1 : from + 1;
-  const colorForGap = (gap: number) => GAP_RULES.find((rule) => rule.gap === gap)?.color;
+  // Explicit frame palette prevents Gap 1 yellow from ever using Gap 7 brown.
+  const DISTINCT_GAP_FRAME_COLORS: Record<number, string> = {
+    1: "#ffff00", 2: "#00ff00", 3: "#ff0000", 4: "#0080ff",
+    5: "#ff00ff", 6: "#8a2be2", 7: "#a0522d", 8: "#2ee7ef",
+  };
+  const colorForGap = (gap: number) => DISTINCT_GAP_FRAME_COLORS[gap];
   const addStripe = (column: number, color: string) => {
     const current = marks.get(column);
     if (current && !current.stripeColors.includes(color)) {
@@ -252,7 +257,12 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
                             className="distinct-gap-frame"
                             style={{
                               borderColor: color,
-                              boxShadow: `0 0 12px ${color}, 0 0 24px ${color}, 0 0 38px ${color}, inset 0 0 10px ${color}`,
+                              borderStyle: "solid",
+                              backgroundColor: "transparent",
+                              opacity: 1,
+                              filter: "none",
+                              mixBlendMode: "normal",
+                              boxShadow: `0 0 8px ${color}, 0 0 18px ${color}, 0 0 28px ${color}`,
                             }}
                           />
                         ))}
