@@ -71,41 +71,16 @@ function getGapMarks(digits: number[]) {
     if (!colors.includes(color)) marks.set(cycleIndex, [...colors, color]);
   };
 
-  // For every two-distinct-digit number containing 0, evaluate BOTH
-  // directions explicitly: 0→digit (leading zero) and digit→END 0
-  // (trailing zero). This keeps 0 at the start and end as separate positions.
-  if (presentDigits.has(0)) {
-    const otherDigit = distinctDigits.find((digit) => digit !== 0)!;
-    const zeroPairs = [
-      { from: 0, to: otherDigit },
-      { from: otherDigit, to: 0 },
-    ];
-
-    for (const pair of zeroPairs) {
-      const startPosition = pair.from === 0 ? 0 : pair.from;
-      const endPosition = pair.to === 0 ? 10 : pair.to;
-      const gap = endPosition - startPosition - 1;
-      const rule = GAP_RULES.find((item) => item.gap === gap);
-      if (!rule || gap <= 0) continue;
-
-      for (let cyclePosition = startPosition + 1; cyclePosition < endPosition; cyclePosition++) {
-        add(cyclePosition, rule.color);
-      }
-    }
-  }
-
-  // Keep the existing pair table for all non-zero pairs. Zero pairs are
-  // handled above so they cannot inherit an incorrectly assigned gap.
   for (const rule of GAP_RULES) {
     for (const pair of rule.pairs) {
       const from = Number(pair[0]);
       const to = Number(pair[1]);
 
-      if (from === 0 || to === 0) continue;
       if (!presentDigits.has(from) || !presentDigits.has(to) || from === to) continue;
 
-      const startPosition = from;
-      const endPosition = to;
+      const startPosition = from === 0 ? 0 : from;
+      const endPosition = to === 0 ? 10 : to;
+
       if (startPosition >= endPosition) continue;
 
       for (let cyclePosition = startPosition + 1; cyclePosition < endPosition; cyclePosition++) {
@@ -125,8 +100,8 @@ function getDistinctDigitMarks(digits: number[], rowValue: string) {
 
   const cycleDistance = (from: number, to: number) => (to - from + 10) % 10;
   const interiorStart = (from: number) => from === 0 ? 1 : from + 1;
-  // Use the single canonical palette shared with repeated-digit gap marks.
   const colorForGap = (gap: number) => GAP_RULES.find((rule) => rule.gap === gap)?.color;
+
   const addStripe = (column: number, color: string) => {
     const current = marks.get(column);
     if (current && !current.stripeColors.includes(color)) {
@@ -134,45 +109,57 @@ function getDistinctDigitMarks(digits: number[], rowValue: string) {
     }
   };
 
-  const [first, middle, last] = digits;
-  const totalGap = cycleDistance(first, last) - 1;
-  const totalColor = colorForGap(totalGap);
-  const segments = [
-    { from: first, to: middle },
-    { from: middle, to: last },
-  ];
-
-  for (const segment of segments) {
-    const distance = cycleDistance(segment.from, segment.to);
+  const addSegment = (from: number, to: number, totalColor?: string) => {
+    const distance = to === 10 ? 10 - from : cycleDistance(from, to);
     const gap = distance - 1;
     if (gap === 0) {
-      // Put the star AFTER the second number, not between the adjacent pair.
-      const secondPosition = segment.to === 0 ? 10 : segment.to;
+      const secondPosition = to === 10 ? 10 : to;
       stars.add(secondPosition < 10 ? secondPosition + 1 : 0);
-      continue;
+      return;
     }
 
     const frameColor = colorForGap(gap);
-    if (!frameColor) continue;
-    const startColumn = interiorStart(segment.from);
+    if (!frameColor) return;
+    const startColumn = interiorStart(from);
     const current = marks.get(startColumn) ?? { span: gap, frameColors: [], stripeColors: [] };
     if (!current.frameColors.includes(frameColor)) current.frameColors = [...current.frameColors, frameColor];
     if (totalColor && !current.stripeColors.includes(totalColor)) {
       current.stripeColors = [...current.stripeColors, totalColor];
     }
     marks.set(startColumn, current);
+  };
+
+  const zeroCount = digits.filter((digit) => digit === 0).length;
+  if (zeroCount === 1) {
+    // Treat the two non-zero digits in their original order, and render
+    // both interpretations: 0,a,b and a,b,END-0.
+    const [a, b] = digits.filter((digit) => digit !== 0);
+    const leadingTotalColor = colorForGap(b - 1);
+    const trailingTotalColor = colorForGap(9 - a);
+
+    // Shared 0→a segment (e.g. 01: blue star when adjacent).
+    addSegment(0, a);
+    // Leading-zero interpretation: a→b, with the full 0→b gap stripe.
+    addSegment(a, b, leadingTotalColor);
+    // Trailing-zero interpretation: b→END-0, with the full a→END-0 stripe.
+    addSegment(b, 10, trailingTotalColor);
+  } else {
+    const [first, middle, last] = digits;
+    const totalGap = cycleDistance(first, last) - 1;
+    const totalColor = colorForGap(totalGap);
+    addSegment(first, middle, totalColor);
+    addSegment(middle, last, totalColor);
   }
 
-  // 130 retains its separately specified Start-0→3 Gap-2 stripe.
+  // Preserve the separately specified 130 behavior.
   if (rowValue === "130") {
-    stars.add(2); // Start 0 and 1 are adjacent; place the star after 1.
+    stars.add(2);
     const extraColor = colorForGap(2);
     if (extraColor) addStripe(2, extraColor);
   }
 
   return { marks, stars };
 }
-
 function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
   const cycle = [0,1,2,3,4,5,6,7,8,9,0];
   const positionColors = ["#ffff00", "#00ff00", "#ff0000"];
