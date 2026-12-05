@@ -59,8 +59,9 @@ function getGapMarks(digits: number[]) {
   const marks = new Map<number, string[]>();
   if (digits.length !== 3) return marks;
 
-  const distinctDigits = [...new Set(digits)];
-  if (distinctDigits.length !== 2) return marks;
+  // Keep the actual pair direction: START 0 is cycle position 0,
+  // while END 0 is cycle position 10. They are not interchangeable.
+  const presentDigits = new Set(digits);
 
   const add = (cycleIndex: number, color: string) => {
     const colors = marks.get(cycleIndex) ?? [];
@@ -68,15 +69,19 @@ function getGapMarks(digits: number[]) {
   };
 
   for (const rule of GAP_RULES) {
-    for (const from of distinctDigits) {
-      for (const to of distinctDigits) {
-        if (from === to || !rule.pairs.includes(`${from}${to}`)) continue;
+    for (const pair of rule.pairs) {
+      const from = Number(pair[0]);
+      const to = Number(pair[1]);
 
-        const startIndex = from === 0 ? 0 : from;
-        const endIndex = to === 0 ? 10 : to;
-        for (let cycleIndex = startIndex + 1; cycleIndex < endIndex; cycleIndex++) {
-          add(cycleIndex, rule.color);
-        }
+      if (!presentDigits.has(from) || !presentDigits.has(to) || from === to) continue;
+
+      const startPosition = from === 0 ? 0 : from;
+      const endPosition = to === 0 ? 10 : to;
+
+      if (startPosition >= endPosition) continue;
+
+      for (let cyclePosition = startPosition + 1; cyclePosition < endPosition; cyclePosition++) {
+        add(cyclePosition, rule.color);
       }
     }
   }
@@ -118,14 +123,15 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
                     key={"color-cycle-cell-" + rowIndex + "-" + cycleIndex}
                     className={"color-cycle-cell" + (channels.length ? " has-cycle-color" : "") + (isGapFill ? " has-gap-fill" : "")}
                     style={isGapFill ? {
-                      backgroundColor: gapColors.length === 1 ? gapColors[0] : "transparent",
-                      backgroundImage: gapColors.length > 1
-                        ? `conic-gradient(${gapColors.map((color, index) => {
+                      // One matching gap must be a solid, exact color.
+                      // Multiple matching gaps share the cell as color slices.
+                      background: gapColors.length === 1
+                        ? gapColors[0]
+                        : `conic-gradient(${gapColors.map((color, index) => {
                             const start = (index / gapColors.length) * 100;
                             const end = ((index + 1) / gapColors.length) * 100;
                             return `${color} ${start}% ${end}%`;
-                          }).join(", ")})`
-                        : "none",
+                          }).join(", ")})`,
                     } : undefined}
                     title={channels.length
                       ? "Cycle position: " + channels.length + " color ring(s)"
@@ -218,6 +224,7 @@ function GridRow({ row, index }: { row: ParsedRow; index: number }) {
             <div key={digit} className="digit-cell">
               <span
                 className={`digit-glyph ${isHundreds ? "is-amber" : ""} ${isTens ? "is-mint" : ""} ${isUnits ? "is-red" : ""} ${isRepeated ? "is-repeated" : ""} ${positions.length === 3 ? "is-triple" : ""}`}
+                style={{ color: isHundreds ? "#ffff00" : isTens ? "#00ff00" : isUnits ? "#ff0000" : undefined, textShadow: isHundreds ? "0 0 8px #ffff00, 0 0 14px #ffff00" : isTens ? "0 0 8px #00ff00, 0 0 14px #00ff00" : isUnits ? "0 0 8px #ff0000, 0 0 14px #ff0000" : undefined }}
                 style={{ color: isHundreds ? "#ffff00" : isTens ? "#00ff00" : isUnits ? "#ff0000" : undefined, textShadow: isHundreds ? "0 0 8px #ffff00, 0 0 14px #ffff00" : isTens ? "0 0 8px #00ff00, 0 0 14px #00ff00" : isUnits ? "0 0 8px #ff0000, 0 0 14px #ff0000" : undefined }}
               >
                 {digit}
