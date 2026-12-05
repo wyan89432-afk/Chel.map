@@ -262,7 +262,7 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
                               opacity: 1,
                               filter: "none",
                               mixBlendMode: "normal",
-                              boxShadow: `0 0 8px ${color}, 0 0 18px ${color}, 0 0 28px ${color}`,
+                              boxShadow: "none",
                             }}
                           />
                         ))}
