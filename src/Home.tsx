@@ -97,7 +97,17 @@ function getDistinctDigitMarks(digits: number[], rowValue: string) {
   const marks = new Map<number, DistinctGapMark>();
   const stars = new Set<number>();
   const whiteStars = new Set<number>();
-  if (digits.length !== 3 || new Set(digits).size !== 3) return { marks, stars, whiteStars };
+  const redStars = new Set<number>();
+  if (digits.length !== 3) return { marks, stars, whiteStars, redStars };
+
+  const uniqueDigitCount = new Set(digits).size;
+  if (uniqueDigitCount === 2) {
+    // Exactly two digits match: place a red star in the next free cycle
+    // position after the largest digit (e.g. 112 -> position 3).
+    redStars.add(Math.max(...digits) + 1);
+    return { marks, stars, whiteStars, redStars };
+  }
+  if (uniqueDigitCount !== 3) return { marks, stars, whiteStars, redStars };
 
   const cycleDistance = (from: number, to: number) => (to - from + 10) % 10;
   const interiorStart = (from: number) => from === 0 ? 1 : from + 1;
@@ -177,7 +187,7 @@ function getDistinctDigitMarks(digits: number[], rowValue: string) {
     if (extraColor) addStripe(2, extraColor);
   }
 
-  return { marks, stars, whiteStars };
+  return { marks, stars, whiteStars, redStars };
 }
 function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
   const cycle = [0,1,2,3,4,5,6,7,8,9,0];
@@ -212,6 +222,7 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
                 const isDistinctGap = Boolean(distinctMark);
                 const hasZeroGapStar = distinctMarksByRow[rowIndex].stars.has(cycleIndex);
                 const hasWhiteConsecutiveStar = distinctMarksByRow[rowIndex].whiteStars.has(cycleIndex);
+                const hasRedRepeatedStar = distinctMarksByRow[rowIndex].redStars.has(cycleIndex);
 
                 return (
                   <div
@@ -314,6 +325,7 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
                     )}
                     {hasZeroGapStar && <span className="zero-gap-star" aria-hidden="true">★</span>}
                     {hasWhiteConsecutiveStar && <span className="white-consecutive-star" aria-hidden="true">★</span>}
+                    {hasRedRepeatedStar && <span className="red-repeated-star" aria-hidden="true">★</span>}
                   </div>
                 );
               })}
