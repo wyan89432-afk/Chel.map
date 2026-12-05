@@ -252,7 +252,6 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
                             style={{
                               borderColor: color.toLowerCase() === "#ffff00" ? "rgb(255, 255, 0)" : color,
                               borderStyle: "solid",
-                              borderWidth: "4px",
                               backgroundColor: "transparent",
                               backgroundImage: "none",
                               opacity: 1,
