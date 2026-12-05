@@ -250,9 +250,11 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
                             key={"frame-" + color + "-" + index}
                             className={`distinct-gap-frame${color.toLowerCase() === CHANNELS[0].color ? " gap-one-frame" : ""}`}
                             style={{
-                              borderColor: color,
+                              borderColor: color.toLowerCase() === "#ffff00" ? "rgb(255, 255, 0)" : color,
                               borderStyle: "solid",
+                              borderWidth: "4px",
                               backgroundColor: "transparent",
+                              backgroundImage: "none",
                               opacity: 1,
                               filter: "none",
                               mixBlendMode: "normal",
@@ -430,11 +432,17 @@ export default function Home() {
           <p id="input-help" className="helper-text">One three-digit value per line. Leading zeroes are preserved.</p>
           {parsed.invalid.length > 0 && <p className="validation-note"><Info size={13} /> Ignored: {parsed.invalid.slice(0, 3).join(", ")}{parsed.invalid.length > 3 ? "…" : ""}</p>}
           <button className="render-button" style={{
-            backgroundColor: "#ffff00",
+            background: "rgb(255, 255, 0)",
+            backgroundColor: "rgb(255, 255, 0)",
+            backgroundImage: "none",
             color: "#080808",
             opacity: 1,
+            filter: "none",
+            mixBlendMode: "normal",
             boxShadow: "none",
-            textShadow: "none"
+            textShadow: "none",
+            WebkitAppearance: "none",
+            appearance: "none"
           }} onClick={renderSequence}><Play size={15} fill="currentColor" /> Render sequence <ArrowRight size={15} /></button>
           <div className="secondary-actions"><button onClick={loadSample}><RotateCcw size={14} /> Load sample</button><button onClick={clearAll}><Eraser size={14} /> Refresh table</button></div>
         </section>
