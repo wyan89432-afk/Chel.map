@@ -228,41 +228,12 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
 }
 
 
-/* High-visibility yellow override: avoid muted/amber rendering for H and Gap 1. */
-.channel-amber {
-  background: #ffff00 !important;
-  filter: brightness(2.8) saturate(1.6) !important;
-}
-.digit-glyph.is-amber {
-  color: #ffff00 !important;
-  border-color: #ffff00 !important;
-  text-shadow: 0 0 8px #ffff00, 0 0 18px #ffff00, 0 0 26px #ffff00 !important;
-  box-shadow: 0 0 12px #ffff00, 0 0 22px #ffff00, inset 0 0 6px #ffff00 !important;
-  filter: brightness(2.8) saturate(1.6) !important;
-}
-.render-button {
-  background: #ffff00 !important;
-  color: #080808 !important;
-  filter: brightness(2.8) saturate(1.6) !important;
-}
-.color-cycle-cell.gap-one-yellow {
-  background-color: #ffff00 !important;
-  background-image: none !important;
-  filter: brightness(2.8) saturate(1.6) !important;
-}
-.color-cycle-legend i.gap-one-yellow {
-  background-color: #ffff00 !important;
-  color: #ffff00 !important;
-  filter: brightness(2.8) saturate(1.6) !important;
-}
-
-
-/* Lock semantic yellow to true RGB yellow; prevent browser dark-mode tinting. */
+/* Canonical solid yellow: no filters, tinting, or glow. */
 .render-button,
 .render-button:hover,
 .render-button:active {
-  color-scheme: only light !important;
-  forced-color-adjust: none !important;
+  color-scheme: only light;
+  forced-color-adjust: none;
   background: #ffff00 !important;
   background-color: rgb(255, 255, 0) !important;
   background-image: none !important;
@@ -270,42 +241,42 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
   opacity: 1 !important;
   filter: none !important;
   mix-blend-mode: normal !important;
-  box-shadow: 0 0 0 1px #ffff00, 0 0 14px 4px #ffff00, 0 0 32px 10px #ffff0080 !important;
+  box-shadow: none !important;
 }
-.channel-amber,
-.legend-dot.channel-amber,
-.color-cycle-legend i.gap-one-yellow,
-.color-cycle-cell.gap-one-yellow,
-.digit-glyph.is-amber {
-  color-scheme: only light !important;
-  forced-color-adjust: none !important;
+
+.channel-amber {
+  background: #ffff00 !important;
+  filter: none !important;
   mix-blend-mode: normal !important;
 }
-.legend-dot.channel-amber,
-.color-cycle-legend i.gap-one-yellow,
+
 .color-cycle-cell.gap-one-yellow {
+  background: #ffff00 !important;
+  background-color: rgb(255, 255, 0) !important;
+  background-image: none !important;
+  filter: none !important;
+  box-shadow: none !important;
+}
+
+.color-cycle-legend i.h-yellow-swatch,
+.color-cycle-legend i.gap-one-yellow {
+  color-scheme: only light;
+  forced-color-adjust: none;
   background: #ffff00 !important;
   background-color: rgb(255, 255, 0) !important;
   background-image: none !important;
   opacity: 1 !important;
   filter: none !important;
-}
-.digit-glyph.is-amber {
-  color: #ffff00 !important;
-  border-color: #ffff00 !important;
-  text-shadow: 0 0 8px #ffff00, 0 0 18px #ffff00, 0 0 30px #ffff00 !important;
-  box-shadow: 0 0 0 2px #ffff00, 0 0 14px 4px #ffff00 !important;
-  filter: none !important;
+  box-shadow: none !important;
 }
 
-
-/* Second method: all three digits differ — thick square gap frames,
-   centered full-height gap-color stripes, and blue stars for zero gaps. */
+/* Distinct-digit method: flat square frames and narrow solid vertical stripes. */
 .color-cycle-cell.has-distinct-gap {
   background: transparent;
   overflow: visible;
   z-index: 4;
 }
+
 .distinct-gap-decoration {
   position: absolute;
   left: 0;
@@ -315,6 +286,7 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
   z-index: 4;
   pointer-events: none;
 }
+
 .distinct-gap-frame {
   position: absolute;
   inset: 0;
@@ -323,10 +295,10 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
   opacity: 1;
   filter: none;
   mix-blend-mode: normal;
+  box-shadow: none;
   pointer-events: none;
 }
 
-/* Gap 1 square uses the exact Hundreds channel yellow, without glow. */
 .distinct-gap-frame.gap-one-frame {
   border-color: #ffff00 !important;
   opacity: 1 !important;
@@ -334,15 +306,20 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
   mix-blend-mode: normal !important;
   box-shadow: none !important;
 }
+
 .distinct-gap-stripe {
   position: absolute;
   top: 0;
   bottom: 0;
-  width: 24px;
+  width: 8px;
   transform: translateX(-50%);
   z-index: 2;
+  opacity: 1;
+  filter: none;
+  box-shadow: none;
   pointer-events: none;
 }
+
 .zero-gap-star {
   position: absolute;
   left: 0;
@@ -352,11 +329,12 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
   color: #0080ff;
   font: 700 25px/1 'Space Grotesk', sans-serif;
   -webkit-text-stroke: 1px #0080ff;
-  text-shadow: 0 0 5px #0080ff, 0 0 12px #0080ff, 0 0 20px #0080ff;
+  text-shadow: none;
   pointer-events: none;
 }
+
 @media (max-width: 520px) {
   .distinct-gap-frame { border-width: 3px; }
-  .distinct-gap-stripe { width: 18px; }
+  .distinct-gap-stripe { width: 6px; }
   .zero-gap-star { font-size: 21px; }
 }
