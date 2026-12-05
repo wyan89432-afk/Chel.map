@@ -96,7 +96,8 @@ type DistinctGapMark = { span: number; frameColors: string[]; stripeColors: stri
 function getDistinctDigitMarks(digits: number[], rowValue: string) {
   const marks = new Map<number, DistinctGapMark>();
   const stars = new Set<number>();
-  if (digits.length !== 3 || new Set(digits).size !== 3) return { marks, stars };
+  const whiteStars = new Set<number>();
+  if (digits.length !== 3 || new Set(digits).size !== 3) return { marks, stars, whiteStars };
 
   const cycleDistance = (from: number, to: number) => (to - from + 10) % 10;
   const interiorStart = (from: number) => from === 0 ? 1 : from + 1;
@@ -156,6 +157,19 @@ function getDistinctDigitMarks(digits: number[], rowValue: string) {
     addSegment(middle, last, verticalColors);
   }
 
+  // Three consecutive digits use one white star. 012 and 890 are
+  // interpreted on the full 0→0 cycle, so their outer zero segments
+  // still retain their independently calculated gap frames and stripes.
+  const consecutiveStarPositions: Record<string, number> = {
+    "123": 4, "234": 5, "456": 7, "567": 8,
+    "678": 9, "789": 10, "890": 0, "012": 3,
+  };
+  const whiteStarPosition = consecutiveStarPositions[rowValue];
+  if (whiteStarPosition !== undefined) {
+    stars.clear();
+    whiteStars.add(whiteStarPosition);
+  }
+
   // Preserve the separately specified 130 behavior.
   if (rowValue === "130") {
     stars.add(2);
@@ -163,7 +177,7 @@ function getDistinctDigitMarks(digits: number[], rowValue: string) {
     if (extraColor) addStripe(2, extraColor);
   }
 
-  return { marks, stars };
+  return { marks, stars, whiteStars };
 }
 function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
   const cycle = [0,1,2,3,4,5,6,7,8,9,0];
@@ -197,6 +211,7 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
                 const distinctMark = distinctMarksByRow[rowIndex].marks.get(cycleIndex);
                 const isDistinctGap = Boolean(distinctMark);
                 const hasZeroGapStar = distinctMarksByRow[rowIndex].stars.has(cycleIndex);
+                const hasWhiteConsecutiveStar = distinctMarksByRow[rowIndex].whiteStars.has(cycleIndex);
 
                 return (
                   <div
@@ -298,6 +313,7 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
                       </span>
                     )}
                     {hasZeroGapStar && <span className="zero-gap-star" aria-hidden="true">★</span>}
+                    {hasWhiteConsecutiveStar && <span className="white-consecutive-star" aria-hidden="true">★</span>}
                   </div>
                 );
               })}
