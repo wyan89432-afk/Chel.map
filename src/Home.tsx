@@ -137,6 +137,9 @@ function getDistinctDigitMarks(digits: number[], rowValue: string) {
     if (!color || gap <= 0) return;
     const startColumn = interiorStart(from);
     const current = marks.get(startColumn) ?? { span: gap, frameColors: [], stripeColors: [] };
+    // A combined stripe can share its starting cell with a shorter segment.
+    // Expand the decoration to cover the complete combined gap.
+    current.span = Math.max(current.span, gap);
     if (!current.stripeColors.includes(color)) current.stripeColors = [...current.stripeColors, color];
     marks.set(startColumn, current);
   };
