@@ -130,20 +130,6 @@ function getDistinctDigitMarks(digits: number[], rowValue: string) {
     return true;
   };
 
-  // If both component gaps are adjacent-digit stars, keep the combined
-  // full-gap color visible as a standalone vertical stripe.
-  const addCombinedStripe = (from: number, to: number, color?: string) => {
-    const gap = to - from - 1;
-    if (!color || gap <= 0) return;
-    const startColumn = interiorStart(from);
-    const current = marks.get(startColumn) ?? { span: gap, frameColors: [], stripeColors: [] };
-    // A combined stripe can share its starting cell with a shorter segment.
-    // Expand the decoration to cover the complete combined gap.
-    current.span = Math.max(current.span, gap);
-    if (!current.stripeColors.includes(color)) current.stripeColors = [...current.stripeColors, color];
-    marks.set(startColumn, current);
-  };
-
   const zeroCount = digits.filter((digit) => digit === 0).length;
   if (zeroCount === 1) {
     // A zero-containing three-distinct-digit number is shown in both
