@@ -463,16 +463,22 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
 
 
 /* Red marker placed in the next free cycle position for a two-digit match. */
+.color-cycle-cell.has-red-repeated-star {
+  position: relative;
+  z-index: 100 !important;
+  overflow: visible !important;
+}
 .red-repeated-star {
   position: absolute;
-  left: 0;
+  left: 50%;
   top: 50%;
-  z-index: 10;
+  z-index: 101;
+  display: block;
   transform: translate(-50%, -50%);
-  color: #ff0000;
+  color: #ff0000 !important;
   font: 700 25px/1 'Space Grotesk', sans-serif;
   -webkit-text-stroke: 1px #ff0000;
-  text-shadow: none;
+  text-shadow: 0 0 3px #000, 0 0 6px #000;
   pointer-events: none;
 }
 @media (max-width: 520px) {
