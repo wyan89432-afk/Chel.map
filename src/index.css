@@ -52,10 +52,20 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
 @media (max-width: 520px) { .combined-cycle-canvas { background-size: 100% 40px; } .combined-cycle-row { height: 40px !important; } .plain-digit { height: 40px; font-size: 11px; } .combined-connector-layer { left: 30px; width: calc(100% - 30px); } }
 
 
-/* Screenshot-matched horizontal 0-to-0 cycle: full digits, ring markers, solid gap cells. */
-.color-cycle-card { margin-top: 26px; border-color: rgba(46,231,239,.28); }
-.color-cycle-scroll { width: 100%; overflow-x: auto; }
-.color-cycle-grid { width: 100%; min-width: 760px; background: #0e1013; }
+/* Clean 0-to-0 cycle styles. All semantic colors are assigned by React inline styles. */
+.color-cycle-card {
+  margin-top: 26px;
+  border-color: rgba(46,231,239,.28);
+}
+.color-cycle-scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+.color-cycle-grid {
+  width: 100%;
+  min-width: 760px;
+  background: #0e1013;
+}
 .color-cycle-row {
   display: grid;
   grid-template-columns: 88px repeat(11, minmax(52px, 1fr));
@@ -81,12 +91,18 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
   place-items: center;
   min-height: 58px;
   border-right: 1px solid rgba(39,42,48,.35);
-  background: transparent;
-  color: #e5e5e5;
+  background-color: transparent;
+  background-image: none;
+  color: #fff;
   font: 16px 'IBM Plex Mono', monospace;
 }
 .color-cycle-cell.has-cycle-color { overflow: visible; z-index: 1; }
-.color-cycle-cell.has-gap-fill { border-radius: 0; z-index: 2; }
+.color-cycle-cell.has-gap-fill {
+  z-index: 2;
+  opacity: 1;
+  filter: none;
+  background-blend-mode: normal;
+}
 .color-cycle-digit-wrap {
   position: relative;
   display: grid;
@@ -94,23 +110,25 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
   width: 100%;
   height: 100%;
 }
-.color-cycle-marker {
+.color-cycle-ring {
   position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 40px;
+  height: 40px;
+  overflow: visible;
+  transform: translate(-50%, -50%);
   z-index: 2;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  box-shadow: 0 0 13px rgba(255,255,255,.12);
 }
 .color-cycle-digit {
   position: relative;
   z-index: 3;
   display: grid;
   place-items: center;
-  color: #101216;
+  color: #fff;
   font-weight: 700;
   line-height: 1;
-  text-shadow: 0 1px 1px rgba(255,255,255,.25);
+  text-shadow: 0 1px 3px #000, 0 0 5px #000;
 }
 .color-cycle-empty {
   min-height: 78px;
@@ -140,7 +158,11 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
   height: 9px;
   border-radius: 2px;
   display: inline-block;
+  box-shadow: 0 0 7px currentColor, 0 0 12px currentColor;
 }
+.amber-text { color: #ffff00; text-shadow: 0 0 6px #ffff00, 0 0 12px #ffff00; }
+.green-text { color: #00ff00; text-shadow: 0 0 6px #00ff00, 0 0 12px #00ff00; }
+.red-text { color: #ff0000; text-shadow: 0 0 6px #ff0000, 0 0 12px #ff0000; }
 @media (max-width: 520px) {
   .color-cycle-grid { min-width: 700px; }
   .color-cycle-row {
@@ -148,75 +170,5 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
     min-height: 48px;
   }
   .color-cycle-cell { min-height: 48px; font-size: 14px; }
-  .color-cycle-marker { width: 29px; height: 29px; }
-}
-
-
-/* Unified high-visibility channel and cycle styling. */
-:root {
-  --channel-amber: #ffff00;
-  --channel-mint: #00ff00;
-  --signal-red: #ff2020;
-}
-.amber-text, .digit-glyph.is-amber {
-  color: #ffff00 !important;
-  text-shadow: 0 0 5px #ffff00, 0 0 12px rgba(255,255,0,.9) !important;
-}
-.green-text, .digit-glyph.is-mint {
-  color: #00ff00 !important;
-  text-shadow: 0 0 5px #00ff00, 0 0 12px rgba(0,255,0,.9) !important;
-}
-.red-text, .digit-glyph.is-red {
-  color: #ff2020 !important;
-  text-shadow: 0 0 5px #ff2020, 0 0 12px rgba(255,32,32,.9) !important;
-}
-.color-cycle-ring {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 40px;
-  height: 40px;
-  overflow: visible;
-  transform: translate(-50%, -50%);
-  z-index: 2;
-}
-.color-cycle-digit {
-  position: relative;
-  z-index: 3;
-  color: #ffffff !important;
-  font-weight: 700;
-  text-shadow: 0 1px 3px #000, 0 0 5px #000 !important;
-}
-.color-cycle-cell.has-gap-fill {
-  opacity: 1 !important;
-  filter: none !important;
-  background-blend-mode: normal;
-}
-.color-cycle-legend i {
-  box-shadow: 0 0 9px currentColor, 0 0 15px currentColor;
-}
-.legend-dot.channel-amber { background: #ffff00; box-shadow: 0 0 8px #ffff00; }
-.legend-dot.channel-mint { background: #00ff00; box-shadow: 0 0 8px #00ff00; }
-.legend-dot.channel-red { background: #ff2020; box-shadow: 0 0 8px #ff2020; }
-@media (max-width: 520px) {
   .color-cycle-ring { width: 34px; height: 34px; }
 }
-
-
-/* Opaque, explicit gap palette: prevent inherited brown/background styles. */
-.color-cycle-cell.has-gap-fill {
-  opacity: 1 !important;
-  background-image: none;
-  background-color: transparent;
-  background-blend-mode: normal !important;
-  filter: none !important;
-  isolation: isolate;
-}
-.color-cycle-cell.has-gap-fill.gap-yellow { background-color: #ffff00 !important; }
-.color-cycle-cell.has-gap-fill.gap-green { background-color: #00ff00 !important; }
-.color-cycle-cell.has-gap-fill.gap-red { background-color: #ff0000 !important; }
-.color-cycle-cell.has-gap-fill.gap-blue { background-color: #0080ff !important; }
-.color-cycle-cell.has-gap-fill.gap-pink { background-color: #ff00ff !important; }
-.color-cycle-cell.has-gap-fill.gap-purple { background-color: #8a2be2 !important; }
-.color-cycle-cell.has-gap-fill.gap-brown { background-color: #a0522d !important; }
-.color-cycle-cell.has-gap-fill.gap-cyan { background-color: #2ee7ef !important; }
