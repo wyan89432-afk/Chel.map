@@ -133,7 +133,7 @@ function getDistinctDigitMarks(digits: number[], rowValue: string) {
   if (zeroCount === 1) {
     // Treat the two non-zero digits in their original order, and render
     // both interpretations: 0,a,b and a,b,END-0.
-    const [a, b] = digits.filter((digit) => digit !== 0);
+    const [a, b] = digits.filter((digit) => digit !== 0).sort((left, right) => left - right);
     const leadingTotalColor = colorForGap(b - 1);
     const trailingTotalColor = colorForGap(9 - a);
 
