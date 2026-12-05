@@ -154,12 +154,14 @@ function getDistinctDigitMarks(digits: number[], rowValue: string) {
 
     // Shared 0→a segment (e.g. 01: blue star when adjacent).
     addSegment(0, a);
-    // Leading-zero interpretation: a→b, with the full 0→b gap stripe.
-    const leadingHasSegmentGap = addSegment(a, b, leadingTotalColor);
-    if (!leadingHasSegmentGap) addCombinedStripe(0, b, leadingTotalColor);
-    // Trailing-zero interpretation: b→END-0, with the full a→END-0 stripe.
-    const trailingHasSegmentGap = addSegment(b, 10, trailingTotalColor);
-    if (!trailingHasSegmentGap) addCombinedStripe(a, 10, trailingTotalColor);
+    // Keep the component square frames, but render the two complete
+    // interpretation stripes independently across their full gap spans.
+    addSegment(a, b);
+    addSegment(b, 10);
+    // First stripe: START-0 through the largest non-zero digit.
+    addCombinedStripe(0, b, leadingTotalColor);
+    // Second stripe: the smallest non-zero digit through END-0.
+    addCombinedStripe(a, 10, trailingTotalColor);
   } else {
     const [first, middle, last] = digits;
     const totalGap = cycleDistance(first, last) - 1;
