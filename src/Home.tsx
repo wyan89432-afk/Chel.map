@@ -252,7 +252,7 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
                             className="distinct-gap-frame"
                             style={{
                               borderColor: color,
-                              boxShadow: `0 0 8px ${color}, inset 0 0 5px ${color}55`,
+                              boxShadow: `0 0 12px ${color}, 0 0 24px ${color}, 0 0 38px ${color}, inset 0 0 10px ${color}`,
                             }}
                           />
                         ))}
