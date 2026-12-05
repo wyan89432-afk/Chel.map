@@ -116,8 +116,17 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
                 return (
                   <div
                     key={"color-cycle-cell-" + rowIndex + "-" + cycleIndex}
-                    className={"color-cycle-cell" + (channels.length ? " has-cycle-color" : "") + (isGapFill ? " has-gap-fill " + gapColors.map((color) => ({ "#ffff00": "gap-yellow", "#00ff00": "gap-green", "#ff0000": "gap-red", "#0080ff": "gap-blue", "#ff00ff": "gap-pink", "#8a2be2": "gap-purple", "#a0522d": "gap-brown", "#2ee7ef": "gap-cyan" }[color] ?? "").trim()).filter(Boolean).join(" ") : "")}
-                    style={isGapFill && gapColors.length > 1 ? { backgroundImage: `conic-gradient(${gapColors.map((color, index) => { const start = (index / gapColors.length) * 100; const end = ((index + 1) / gapColors.length) * 100; return `${color} ${start}% ${end}%`; }).join(", ")})` } : undefined}
+                    className={"color-cycle-cell" + (channels.length ? " has-cycle-color" : "") + (isGapFill ? " has-gap-fill" : "")}
+                    style={isGapFill ? {
+                      backgroundColor: gapColors.length === 1 ? gapColors[0] : "transparent",
+                      backgroundImage: gapColors.length > 1
+                        ? `conic-gradient(${gapColors.map((color, index) => {
+                            const start = (index / gapColors.length) * 100;
+                            const end = ((index + 1) / gapColors.length) * 100;
+                            return `${color} ${start}% ${end}%`;
+                          }).join(", ")})`
+                        : "none",
+                    } : undefined}
                     title={channels.length
                       ? "Cycle position: " + channels.length + " color ring(s)"
                       : isGapFill
@@ -209,6 +218,7 @@ function GridRow({ row, index }: { row: ParsedRow; index: number }) {
             <div key={digit} className="digit-cell">
               <span
                 className={`digit-glyph ${isHundreds ? "is-amber" : ""} ${isTens ? "is-mint" : ""} ${isUnits ? "is-red" : ""} ${isRepeated ? "is-repeated" : ""} ${positions.length === 3 ? "is-triple" : ""}`}
+                style={{ color: isHundreds ? "#ffff00" : isTens ? "#00ff00" : isUnits ? "#ff0000" : undefined, textShadow: isHundreds ? "0 0 8px #ffff00, 0 0 14px #ffff00" : isTens ? "0 0 8px #00ff00, 0 0 14px #00ff00" : isUnits ? "0 0 8px #ff0000, 0 0 14px #ff0000" : undefined }}
               >
                 {digit}
               </span>
@@ -241,7 +251,7 @@ function CombinedCycleTable({ rows }: { rows: ParsedRow[] }) {
           {rows.length > 0 ? <div className="combined-rows-layer">
             {rows.map((row, index) => <div className="combined-cycle-row" style={{ height: ROW_HEIGHT }} key={`combined-cycle-${row.value}-${index}`}>
               <div className="row-index">{String(index + 1).padStart(2, "0")}</div>
-              <div className="combined-axis-cells">{Array.from({ length: 10 }, (_, digit) => <span key={digit} className="plain-digit">{[0, 1, 2].map((position) => row.digits[position] === digit ? <b key={position} className={position === 0 ? "amber-text" : position === 1 ? "green-text" : "red-text"}>{row.digits[position]}</b> : null)}</span>)}</div>
+              <div className="combined-axis-cells">{Array.from({ length: 10 }, (_, digit) => <span key={digit} className="plain-digit">{[0, 1, 2].map((position) => row.digits[position] === digit ? <b key={position} className={position === 0 ? "amber-text" : position === 1 ? "green-text" : "red-text"} style={{ color: position === 0 ? "#ffff00" : position === 1 ? "#00ff00" : "#ff0000", textShadow: `0 0 7px ${position === 0 ? "#ffff00" : position === 1 ? "#00ff00" : "#ff0000"}` }}>{row.digits[position]}</b> : null)}</span>)}</div>
             </div>)}
             {rows.length > 1 && <svg className="combined-connector-layer" viewBox={`0 0 1000 ${rows.length * ROW_HEIGHT}`} preserveAspectRatio="none" aria-hidden="true">
               <polyline points={pointsFor(0)} fill="none" stroke="#ffff00" strokeWidth="2" vectorEffect="non-scaling-stroke" />
