@@ -325,6 +325,16 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
   mix-blend-mode: normal;
   pointer-events: none;
 }
+
+/* Gap 1 square uses the exact Hundreds channel yellow, without glow. */
+.distinct-gap-frame.gap-one-frame {
+  border-color: #ffff00 !important;
+  border-width: 4px !important;
+  opacity: 1 !important;
+  filter: none !important;
+  mix-blend-mode: normal !important;
+  box-shadow: none !important;
+}
 .distinct-gap-stripe {
   position: absolute;
   top: 0;
