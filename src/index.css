@@ -237,15 +237,17 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
   appearance: none !important;
   color-scheme: only light !important;
   forced-color-adjust: none !important;
-  background: #ffff00 !important;
-  background-color: #ffff00 !important;
+  background: rgb(255, 255, 0) !important;
+  background-color: rgb(255, 255, 0) !important;
   background-image: none !important;
   color: #080808 !important;
   opacity: 1 !important;
   filter: none !important;
+  -webkit-filter: none !important;
   mix-blend-mode: normal !important;
   box-shadow: none !important;
   text-shadow: none !important;
+  transition: transform .16s var(--ease-out) !important;
 }
 
 .channel-amber {
@@ -303,16 +305,19 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
 }
 
 .distinct-gap-frame.gap-one-frame {
-  border-color: #ffff00 !important;
-  border-top-color: #ffff00 !important;
-  border-right-color: #ffff00 !important;
-  border-bottom-color: #ffff00 !important;
-  border-left-color: #ffff00 !important;
+  border-color: rgb(255, 255, 0) !important;
+  border-top-color: rgb(255, 255, 0) !important;
+  border-right-color: rgb(255, 255, 0) !important;
+  border-bottom-color: rgb(255, 255, 0) !important;
+  border-left-color: rgb(255, 255, 0) !important;
   border-style: solid !important;
   opacity: 1 !important;
   filter: none !important;
+  -webkit-filter: none !important;
   mix-blend-mode: normal !important;
   box-shadow: none !important;
+  background: transparent !important;
+  background-image: none !important;
 }
 
 .distinct-gap-stripe {
