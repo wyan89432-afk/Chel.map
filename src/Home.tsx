@@ -91,10 +91,74 @@ function getGapMarks(digits: number[]) {
   return marks;
 }
 
+type DistinctGapMark = { frameColors: string[]; stripeColors: string[] };
+function getDistinctDigitMarks(digits: number[], rowValue: string) {
+  const marks = new Map<number, DistinctGapMark>();
+  const stars = new Set<number>();
+  if (digits.length !== 3 || new Set(digits).size !== 3) return { marks, stars };
+
+  const cycleDistance = (from: number, to: number) => (to - from + 10) % 10;
+  const interiorColumns = (from: number, to: number) => {
+    const distance = cycleDistance(from, to);
+    const columns: number[] = [];
+    for (let step = 1; step < distance; step++) {
+      const cycleDigit = (from + step) % 10;
+      columns.push(cycleDigit === 0 ? 10 : cycleDigit);
+    }
+    return columns;
+  };
+  const colorForGap = (gap: number) => GAP_RULES.find((rule) => rule.gap === gap)?.color;
+  const addColor = (column: number, key: "frameColors" | "stripeColors", color: string) => {
+    const current = marks.get(column) ?? { frameColors: [], stripeColors: [] };
+    if (!current[key].includes(color)) current[key] = [...current[key], color];
+    marks.set(column, current);
+  };
+
+  const [first, middle, last] = digits;
+  const firstGap = cycleDistance(first, middle) - 1;
+  const secondGap = cycleDistance(middle, last) - 1;
+  const totalGap = cycleDistance(first, last) - 1;
+  const totalColor = colorForGap(totalGap);
+  const segments = [
+    { from: first, to: middle, gap: firstGap },
+    { from: middle, to: last, gap: secondGap },
+  ];
+
+  for (const segment of segments) {
+    if (segment.gap === 0) {
+      // A zero-gap pair is adjacent on the 0→1→…→9→END 0 cycle.
+      stars.add(segment.to === 0 ? 10 : segment.to);
+      continue;
+    }
+    const frameColor = colorForGap(segment.gap);
+    const columns = interiorColumns(segment.from, segment.to);
+    if (!frameColor) continue;
+    for (const column of columns) {
+      addColor(column, "frameColors", frameColor);
+      if (totalColor) addColor(column, "stripeColors", totalColor);
+    }
+  }
+
+  // 130 combines the normal 1-gap + 6-gap pattern with the START 0→1
+  // zero-gap star and the START 0→3 Gap 2 stripe inside the first square.
+  if (rowValue === "130") {
+    stars.add(1);
+    const extraColor = colorForGap(2);
+    if (extraColor) {
+      for (const column of interiorColumns(0, 3)) {
+        if (marks.has(column)) addColor(column, "stripeColors", extraColor);
+      }
+    }
+  }
+
+  return { marks, stars };
+}
+
 function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
   const cycle = [0,1,2,3,4,5,6,7,8,9,0];
   const positionColors = ["#ffff00", "#00ff00", "#ff0000"];
   const gapMarksByRow = rows.map((row) => getGapMarks(row.digits));
+  const distinctMarksByRow = rows.map((row) => getDistinctDigitMarks(row.digits, row.value));
 
   return (
     <div className="plot-card color-cycle-card">
@@ -119,11 +183,14 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
                 );
                 const gapColors = gapMarksByRow[rowIndex].get(cycleIndex) ?? [];
                 const isGapFill = channels.length === 0 && gapColors.length > 0;
+                const distinctMark = distinctMarksByRow[rowIndex].marks.get(cycleIndex);
+                const isDistinctGap = Boolean(distinctMark);
+                const hasZeroGapStar = distinctMarksByRow[rowIndex].stars.has(cycleIndex);
 
                 return (
                   <div
                     key={"color-cycle-cell-" + rowIndex + "-" + cycleIndex}
-                    className={"color-cycle-cell" + (channels.length ? " has-cycle-color" : "") + (isGapFill ? " has-gap-fill" : "") + (gapColors.includes("#ffff00") ? " gap-one-yellow" : "")} data-gap-color={isGapFill ? gapColors.join(",") : undefined}
+                    className={"color-cycle-cell" + (channels.length ? " has-cycle-color" : "") + (isGapFill ? " has-gap-fill" : "") + (isDistinctGap ? " has-distinct-gap" : "") + (hasZeroGapStar ? " has-zero-gap-star" : "") + (gapColors.includes("#ffff00") ? " gap-one-yellow" : "")} data-gap-color={isGapFill ? gapColors.join(",") : undefined}
                     style={isGapFill ? {
                       // Exact color is applied to the cell itself, not a pseudo-element or inherited class.
                       backgroundColor: gapColors.length === 1 ? gapColors[0] : "transparent",
@@ -146,13 +213,17 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
                       ? "Cycle position: " + channels.length + " color ring(s)"
                       : isGapFill
                         ? "Full gap color"
-                        : cycleIndex === 0
-                          ? "Start 0"
-                          : cycleIndex === 10
-                            ? "End 0"
-                            : "Cycle digit"}
+                        : isDistinctGap
+                          ? "Square gap strip with vertical gap-color stripe"
+                          : hasZeroGapStar
+                            ? "Zero gap: blue full star"
+                            : cycleIndex === 0
+                              ? "Start 0"
+                              : cycleIndex === 10
+                                ? "End 0"
+                                : "Cycle digit"}
                   >
-                    {isGapFill ? null : (
+                    {isGapFill || isDistinctGap ? null : (
                       <span className="color-cycle-digit-wrap">
                         {channels.length > 0 && (
                           <svg className="color-cycle-ring" viewBox="0 0 40 40" aria-hidden="true">
@@ -177,6 +248,36 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
                         <span className="color-cycle-digit">{digit}</span>
                       </span>
                     )}
+                    {distinctMark && (
+                      <span className="distinct-gap-decoration" aria-hidden="true">
+                        {distinctMark.frameColors.map((color, index) => (
+                          <span
+                            key={"frame-" + color + "-" + index}
+                            className="distinct-gap-frame"
+                            style={{
+                              borderColor: color,
+                              inset: `${3 + index * 3}px`,
+                              boxShadow: `0 0 8px ${color}, inset 0 0 5px ${color}55`,
+                            }}
+                          />
+                        ))}
+                        {distinctMark.stripeColors.map((color, index) => {
+                          const offset = 50 + (index - (distinctMark.stripeColors.length - 1) / 2) * 12;
+                          return (
+                            <span
+                              key={"stripe-" + color + "-" + index}
+                              className="distinct-gap-stripe"
+                              style={{
+                                left: `${offset}%`,
+                                backgroundColor: color,
+                                boxShadow: `0 0 8px ${color}, 0 0 14px ${color}`,
+                              }}
+                            />
+                          );
+                        })}
+                      </span>
+                    )}
+                    {hasZeroGapStar && <span className="zero-gap-star" aria-hidden="true">★</span>}
                   </div>
                 );
               })}
@@ -201,7 +302,7 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
       <div className="plot-footer">
         <span>Rows: <strong>{rows.length}</strong></span>
         <span>Cycle positions per row: <strong>11</strong></span>
-        <span>Gap fill condition: <strong>2 distinct digits</strong></span>
+        <span>Color methods: <strong>Repeated + 3 distinct digits</strong></span>
       </div>
     </div>
   );
