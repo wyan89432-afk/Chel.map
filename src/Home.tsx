@@ -172,9 +172,10 @@ function getDistinctDigitMarks(digits: number[], rowValue: string) {
   // still retain their independently calculated gap frames and stripes.
   const consecutiveStarPositions: Record<string, number> = {
     "123": 4, "234": 5, "456": 7, "567": 8,
-    "678": 9, "789": 10, "890": 0, "012": 3,
+    "678": 9, "789": 10, "089": 0, "012": 3,
   };
-  const whiteStarPosition = consecutiveStarPositions[rowValue];
+  const normalizedSeniorDigits = [...rowValue].sort().join("");
+  const whiteStarPosition = consecutiveStarPositions[normalizedSeniorDigits];
   if (whiteStarPosition !== undefined) {
     stars.clear();
     whiteStars.add(whiteStarPosition);
@@ -194,7 +195,8 @@ function getColorReadItems(row: ParsedRow): ColorReadItem[] {
   const digits = row.digits;
   if (digits.length !== 3) return [];
   const unique = [...new Set(digits)];
-  const isThreeConsecutive = ["012", "123", "234", "456", "567", "678", "789", "890"].includes(row.value);
+  const normalizedDigits = [...row.value].sort().join("");
+  const isThreeConsecutive = ["012", "123", "234", "456", "567", "678", "789", "089"].includes(normalizedDigits);
   if (isThreeConsecutive) return [{ kind: "star", color: "#ffffff", key: "white-star" }];
 
   const items: ColorReadItem[] = [];
