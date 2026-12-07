@@ -189,6 +189,53 @@ function getDistinctDigitMarks(digits: number[], rowValue: string) {
 
   return { marks, stars, whiteStars, redStars };
 }
+type ColorReadItem = { kind: "diamond" | "stick" | "star"; color: string; key: string };
+function getColorReadItems(row: ParsedRow): ColorReadItem[] {
+  const digits = row.digits;
+  if (digits.length !== 3) return [];
+  const unique = [...new Set(digits)];
+  const isThreeConsecutive = ["012", "123", "234", "456", "567", "678", "789", "890"].includes(row.value);
+  if (isThreeConsecutive) return [{ kind: "star", color: "#ffffff", key: "white-star" }];
+
+  const items: ColorReadItem[] = [];
+  const add = (kind: ColorReadItem["kind"], color: string, key: string) => {
+    if (!items.some((item) => item.kind === kind && item.color === color && item.key === key)) {
+      items.push({ kind, color, key });
+    }
+  };
+  const distinct = getDistinctDigitMarks(digits, row.value);
+  const redRepeated = unique.length === 2;
+
+  if (redRepeated) {
+    const gapColors = [...getGapMarks(digits).values()].flat();
+    GAP_RULES.forEach((rule) => {
+      if (gapColors.includes(rule.color)) add("diamond", rule.color, "repeat-gap-" + rule.gap);
+    });
+    add("star", "#ff0000", "red-star");
+  } else {
+    // Each square-thick segment is read as its own diamond, in gap-color order.
+    const frameColors = [...distinct.marks.values()].flatMap((mark) => mark.frameColors);
+    GAP_RULES.forEach((rule) => {
+      const count = frameColors.filter((color) => color === rule.color).length;
+      for (let i = 0; i < count; i++) add("diamond", rule.color, "frame-" + rule.gap + "-" + i);
+    });
+    // Vertical full-color stripes are shown as separate vertical sticks.
+    const stripeColors = [...new Set([...distinct.marks.values()].flatMap((mark) => mark.stripeColors))];
+    GAP_RULES.forEach((rule) => {
+      if (stripeColors.includes(rule.color)) add("stick", rule.color, "stripe-" + rule.gap);
+    });
+    if (distinct.whiteStars.size) add("star", "#ffffff", "white-star");
+    else if (distinct.stars.size) add("star", "#0080ff", "blue-star");
+  }
+
+  // Senior two-digit pairs (e.g. 56, 78, 89) retain their blue-star marker.
+  // A three-digit consecutive senior number is represented only by its white star.
+  if (!isThreeConsecutive && digits.some((digit, index) => digits.some((other, otherIndex) => index !== otherIndex && Math.abs(digit - other) === 1))) {
+    add("star", "#0080ff", "blue-star");
+  }
+  return items;
+}
+
 function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
   const cycle = [0,1,2,3,4,5,6,7,8,9,0];
   const positionColors = ["#ffff00", "#00ff00", "#ff0000"];
@@ -201,6 +248,7 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
         <span>0 TO 0 COLOR CYCLE</span>
         <span className="axis-label">START 0 → 1 → ... → 9 → END 0</span>
         <span>11 POSITIONS PER ROW</span>
+        <span className="color-read-heading">COLOR READ</span>
       </div>
 
       <div className="color-cycle-scroll">
@@ -329,6 +377,15 @@ function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
                   </div>
                 );
               })}
+              <div className="color-read-cell" aria-label={`Color read for ${row.value}`}>
+                {getColorReadItems(row).map((item) => item.kind === "diamond" ? (
+                  <span key={item.key} className="color-read-diamond" style={{ color: item.color, borderColor: item.color }} aria-label="diamond color" />
+                ) : item.kind === "stick" ? (
+                  <span key={item.key} className="color-read-stick" style={{ backgroundColor: item.color }} aria-label="vertical color stick" />
+                ) : (
+                  <span key={item.key} className="color-read-star" style={{ color: item.color, WebkitTextStroke: item.color === "#ffffff" ? "1px #ffffff" : "1px #0080ff" }} aria-label={item.color === "#ffffff" ? "white star" : item.color === "#ff0000" ? "red star" : "blue star"}>★</span>
+                ))}
+              </div>
             </div>
           )) : (
             <div className="color-cycle-empty">
