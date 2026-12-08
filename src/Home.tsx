@@ -4,7 +4,7 @@
  * and preserve monospaced rhythm for all plotted numeric data.
  */
 import { useMemo, useRef, useState } from "react";
-import { ArrowRight, ClipboardPaste, Eraser, Info, Play, RotateCcw, Search } from "lucide-react";
+import { ArrowLeft, ArrowRight, ClipboardPaste, Eraser, Info, Play, RotateCcw, Search } from "lucide-react";
 
 const SAMPLE = `979
 063
@@ -499,6 +499,7 @@ export default function Home() {
   const [input, setInput] = useState("");
   const [hasRendered, setHasRendered] = useState(true);
   const [rightSlantEnabled, setRightSlantEnabled] = useState(false);
+  const [leftSlantEnabled, setLeftSlantEnabled] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const parsed = useMemo(() => parseRows(input), [input]);
   const slantedRows = useMemo(() => {
@@ -513,7 +514,23 @@ export default function Home() {
       return { value, digits };
     });
   }, [parsed.rows]);
-  const activeRows = rightSlantEnabled ? slantedRows : parsed.rows;
+  const leftSlantedRows = useMemo(() => {
+    if (parsed.rows.length < 3) return [];
+    return Array.from({ length: parsed.rows.length - 2 }, (_, index) => {
+      const digits = [
+        parsed.rows[index].digits[2],
+        parsed.rows[index + 1].digits[1],
+        parsed.rows[index + 2].digits[0],
+      ];
+      const value = digits.join("");
+      return { value, digits };
+    });
+  }, [parsed.rows]);
+  const activeRows = rightSlantEnabled
+    ? slantedRows
+    : leftSlantEnabled
+      ? leftSlantedRows
+      : parsed.rows;
   const visibleRows = hasRendered ? activeRows : [];
 
   const renderSequence = () => setHasRendered(true);
@@ -548,19 +565,40 @@ export default function Home() {
             <textarea ref={inputRef} id="sequence-input" value={input} onChange={(event) => setInput(event.target.value)} placeholder="979\n063\n395" spellCheck={false} aria-describedby="input-help" />
           </div>
           <p id="input-help" className="helper-text">One three-digit value per line. Leading zeroes are preserved.</p>
-          <div className="right-slant-control">
+          <div className="right-slant-control slant-controls">
+            <button
+              type="button"
+              className={leftSlantEnabled ? "left-slant-button is-active" : "left-slant-button"}
+              aria-pressed={leftSlantEnabled}
+              onClick={() => {
+                setLeftSlantEnabled((enabled) => !enabled);
+                setRightSlantEnabled(false);
+              }}
+              title="Use units from row 1, tens from row 2, and hundreds from row 3; then slide down one row."
+            >
+              <ArrowLeft size={14} />
+              ဘယ်စောင်း
+              <span>{leftSlantEnabled ? "ON" : "OFF"}</span>
+            </button>
             <button
               type="button"
               className={rightSlantEnabled ? "right-slant-button is-active" : "right-slant-button"}
               aria-pressed={rightSlantEnabled}
-              onClick={() => setRightSlantEnabled((enabled) => !enabled)}
+              onClick={() => {
+                setRightSlantEnabled((enabled) => !enabled);
+                setLeftSlantEnabled(false);
+              }}
               title="Use hundreds from row 1, tens from row 2, and units from row 3; then slide down one row."
             >
               <ArrowRight size={14} />
               ညာစောင်း
               <span>{rightSlantEnabled ? "ON" : "OFF"}</span>
             </button>
-            {rightSlantEnabled && <small className="right-slant-count">{slantedRows.length} pairs · 3 rows per pair</small>}
+            {(rightSlantEnabled || leftSlantEnabled) && (
+              <small className="right-slant-count">
+                {(rightSlantEnabled ? slantedRows : leftSlantedRows).length} pairs · 3 rows per pair
+              </small>
+            )}
           </div>
           {parsed.invalid.length > 0 && <p className="validation-note"><Info size={13} /> Ignored: {parsed.invalid.slice(0, 3).join(", ")}{parsed.invalid.length > 3 ? "…" : ""}</p>}
           <button className="render-button" style={{
