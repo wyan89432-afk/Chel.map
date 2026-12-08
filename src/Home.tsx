@@ -498,9 +498,23 @@ function CombinedCycleTable({ rows }: { rows: ParsedRow[] }) {
 export default function Home() {
   const [input, setInput] = useState("");
   const [hasRendered, setHasRendered] = useState(true);
+  const [rightSlantEnabled, setRightSlantEnabled] = useState(false);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const parsed = useMemo(() => parseRows(input), [input]);
-  const visibleRows = hasRendered ? parsed.rows : [];
+  const slantedRows = useMemo(() => {
+    if (parsed.rows.length < 3) return [];
+    return Array.from({ length: parsed.rows.length - 2 }, (_, index) => {
+      const digits = [
+        parsed.rows[index].digits[0],
+        parsed.rows[index + 1].digits[1],
+        parsed.rows[index + 2].digits[2],
+      ];
+      const value = digits.join("");
+      return { value, digits };
+    });
+  }, [parsed.rows]);
+  const activeRows = rightSlantEnabled ? slantedRows : parsed.rows;
+  const visibleRows = hasRendered ? activeRows : [];
 
   const renderSequence = () => setHasRendered(true);
   const clearAll = () => {
@@ -528,12 +542,26 @@ export default function Home() {
         </div>
 
         <section className="input-panel" aria-labelledby="sequence-label">
-          <div className="section-heading"><label id="sequence-label" htmlFor="sequence-input">Input sequence</label><span>{parsed.rows.length} rows</span></div>
+          <div className="section-heading"><label id="sequence-label" htmlFor="sequence-input">Input sequence</label><span>{(rightSlantEnabled ? slantedRows.length : parsed.rows.length)} rows</span></div>
           <div className="textarea-wrap">
             <ClipboardPaste size={15} aria-hidden="true" />
             <textarea ref={inputRef} id="sequence-input" value={input} onChange={(event) => setInput(event.target.value)} placeholder="979\n063\n395" spellCheck={false} aria-describedby="input-help" />
           </div>
           <p id="input-help" className="helper-text">One three-digit value per line. Leading zeroes are preserved.</p>
+          <div className="right-slant-control">
+            <button
+              type="button"
+              className={rightSlantEnabled ? "right-slant-button is-active" : "right-slant-button"}
+              aria-pressed={rightSlantEnabled}
+              onClick={() => setRightSlantEnabled((enabled) => !enabled)}
+              title="Use hundreds from row 1, tens from row 2, and units from row 3; then slide down one row."
+            >
+              <ArrowRight size={14} />
+              ညာစောင်း
+              <span>{rightSlantEnabled ? "ON" : "OFF"}</span>
+            </button>
+            {rightSlantEnabled && <small className="right-slant-count">{slantedRows.length} pairs · 3 rows per pair</small>}
+          </div>
           {parsed.invalid.length > 0 && <p className="validation-note"><Info size={13} /> Ignored: {parsed.invalid.slice(0, 3).join(", ")}{parsed.invalid.length > 3 ? "…" : ""}</p>}
           <button className="render-button" style={{
             background: "rgb(255, 255, 0)",
