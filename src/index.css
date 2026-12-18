@@ -579,20 +579,3 @@ h1, h2 { margin: 0; letter-spacing: -.045em; font-weight: 600; } h1 { font-size:
   font-size: 9px;
 }
 .slant-controls { flex-wrap: wrap; }
-
-
-/* Color Pair Filter controls. */
-.color-pair-filter { margin-top: 25px; padding-top: 16px; border-top: 1px solid #25282e; }
-.color-pair-help { margin: 9px 0 13px; color: #858a92; font-size: 10px; line-height: 1.55; }
-.color-pair-groups { display: grid; gap: 13px; }
-.color-pair-group-title { margin-bottom: 7px; color: #686e76; font: 9px 'IBM Plex Mono', monospace; letter-spacing: .12em; }
-.color-pair-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
-.color-pair-option { display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 31px; padding: 5px 7px; border: 1px solid #2d3239; border-radius: 4px; color: #aeb3bb; background: #111419; text-align: left; font: 9px 'IBM Plex Mono', monospace; cursor: pointer; }
-.color-pair-option:hover { border-color: #737b86; color: #f2f0e9; }
-.color-pair-option.is-selected { border-color: #ffff00; color: #ffff00; background: rgba(255,255,0,.075); }
-.filter-symbol { display: inline-grid; flex: 0 0 13px; width: 13px; height: 13px; place-items: center; }
-.filter-diamond { width: 10px; height: 10px; border: 2px solid; transform: rotate(45deg); }
-.filter-stick { width: 5px; height: 18px; }
-.filter-star { font: 700 16px/1 'Space Grotesk', sans-serif; }
-.clear-color-pair { margin-top: 12px; padding: 7px 10px; border: 1px solid #444b55; border-radius: 4px; color: #c6cbd2; background: #171a1f; font: 10px 'IBM Plex Mono', monospace; cursor: pointer; }
-.clear-color-pair:hover { border-color: #ffff00; color: #ffff00; }
