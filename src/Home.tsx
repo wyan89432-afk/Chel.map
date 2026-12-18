@@ -535,7 +535,7 @@ export default function Home() {
     if (selectedColorPairs.length === 0 && nextFilters.length > 0) preFilterInputRef.current = input;
     setSelectedColorPairs(nextFilters);
     if (nextFilters.length > 0) {
-      setInput(getNumbersForColorFilters(nextFilters).join("\\n"));
+      setInput(getNumbersForColorFilters(nextFilters).join("\n"));
     } else {
       setInput(preFilterInputRef.current);
     }
