@@ -238,30 +238,6 @@ function getColorReadItems(row: ParsedRow): ColorReadItem[] {
   return items;
 }
 
-type ColorPairFilter = { id: string; label: string; kind: ColorReadItem["kind"]; color: string };
-const COLOR_PAIR_FILTERS: ColorPairFilter[] = [
-  ...GAP_RULES.map((rule) => ({ id: "diamond-" + rule.gap, label: rule.name + " Diamond", kind: "diamond" as const, color: rule.color })),
-  ...GAP_RULES.map((rule) => ({ id: "stick-" + rule.gap, label: rule.name + " Stick", kind: "stick" as const, color: rule.color })),
-  { id: "star-blue", label: "Blue Star", kind: "star", color: "#0080ff" },
-  { id: "star-red", label: "Red Star", kind: "star", color: "#ff0000" },
-  { id: "star-white", label: "White Star", kind: "star", color: "#ffffff" },
-];
-
-function getNumbersForColorFilters(filters: ColorPairFilter[]) {
-  if (!filters.length) return [];
-  const matches: string[] = [];
-  for (let value = 0; value <= 999; value++) {
-    const number = String(value).padStart(3, "0");
-    const row = { value: number, digits: number.split("").map(Number) };
-    const items = getColorReadItems(row);
-    // AND logic: every selected Color Pair must be present in this number.
-    if (filters.every((filter) => items.some((item) => item.kind === filter.kind && item.color === filter.color))) {
-      matches.push(number);
-    }
-  }
-  return matches;
-}
-
 function ColorCycleTable({ rows }: { rows: ParsedRow[] }) {
   const cycle = [0,1,2,3,4,5,6,7,8,9,0];
   const positionColors = ["#ffff00", "#00ff00", "#ff0000"];
@@ -524,23 +500,7 @@ export default function Home() {
   const [hasRendered, setHasRendered] = useState(true);
   const [rightSlantEnabled, setRightSlantEnabled] = useState(false);
   const [leftSlantEnabled, setLeftSlantEnabled] = useState(false);
-  const [selectedColorPairs, setSelectedColorPairs] = useState<ColorPairFilter[]>([]);
   const inputRef = useRef<HTMLTextAreaElement>(null);
-  const preFilterInputRef = useRef("");
-  const toggleColorPair = (filter: ColorPairFilter) => {
-    const alreadySelected = selectedColorPairs.some((item) => item.id === filter.id);
-    const nextFilters = alreadySelected
-      ? selectedColorPairs.filter((item) => item.id !== filter.id)
-      : [...selectedColorPairs, filter];
-    if (selectedColorPairs.length === 0 && nextFilters.length > 0) preFilterInputRef.current = input;
-    setSelectedColorPairs(nextFilters);
-    if (nextFilters.length > 0) {
-      setInput(getNumbersForColorFilters(nextFilters).join("\n"));
-    } else {
-      setInput(preFilterInputRef.current);
-    }
-    setHasRendered(true);
-  };
   const parsed = useMemo(() => parseRows(input), [input]);
   const slantedRows = useMemo(() => {
     if (parsed.rows.length < 3) return [];
@@ -655,38 +615,6 @@ export default function Home() {
             appearance: "none"
           }} onClick={renderSequence}><Play size={15} fill="currentColor" /> Render sequence <ArrowRight size={15} /></button>
           <div className="secondary-actions"><button onClick={loadSample}><RotateCcw size={14} /> Load sample</button><button onClick={clearAll}><Eraser size={14} /> Refresh table</button></div>
-        </section>
-
-        <section className="color-pair-filter" aria-label="Color Pair Filter">
-          <div className="section-heading"><span>Color Pair Filter · AND</span><span>{selectedColorPairs.length} selected</span></div>
-          <p className="color-pair-help">ရွေးထားသော symbol အားလုံး ပါဝင်သည့် Number များကိုသာ Search Bar တွင် ပြမည်။</p>
-          <div className="color-pair-groups">
-            {(["diamond", "stick", "star"] as const).map((kind) => (
-              <div className="color-pair-group" key={kind}>
-                <div className="color-pair-group-title">{kind === "diamond" ? "DIAMOND" : kind === "stick" ? "VERTICAL STICK" : "STAR"}</div>
-                <div className="color-pair-options">
-                  {COLOR_PAIR_FILTERS.filter((filter) => filter.kind === kind).map((filter) => (
-                    <button
-                      type="button"
-                      key={filter.id}
-                      className={selectedColorPairs.some((item) => item.id === filter.id) ? "color-pair-option is-selected" : "color-pair-option"}
-                      aria-pressed={selectedColorPairs.some((item) => item.id === filter.id)}
-                      onClick={() => toggleColorPair(filter)}
-                      title={filter.label}
-                    >
-                      <span className={kind === "diamond" ? "filter-symbol filter-diamond" : kind === "stick" ? "filter-symbol filter-stick" : "filter-symbol filter-star"} style={{ color: filter.color, backgroundColor: kind === "stick" ? filter.color : "transparent", borderColor: filter.color }}> {kind === "star" ? "★" : ""}</span>
-                      <span>{filter.label}</span>
-                    </button>
-                  ))}
-                </div>
-              </div>
-            ))}
-          </div>
-          {selectedColorPairs.length > 0 && <button type="button" className="clear-color-pair" onClick={() => {
-            setSelectedColorPairs([]);
-            setInput(preFilterInputRef.current);
-            setHasRendered(true);
-          }}>Clear Color Pair Filter</button>}
         </section>
 
         <section className="legend" aria-label="Digit position legend">
